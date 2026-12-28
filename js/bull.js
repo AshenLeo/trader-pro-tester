@@ -1,11 +1,14 @@
 /* =====================================================================
-   TRADER PRO LIVE — Animated Gold Bull Mark
-   1) Breathing motion (3.6s ease-in-out, subtle amplitude)
-   2) Synced golden glow ring + counter-rotating dashed orbital rings
-   3) Periodic diagonal gold shine sweep masked to bull silhouette (~5s)
-   4) Warm amber pulsing eyes (brighter BULLISH, dimmer/red-tint BEARISH)
-   5) Deep bronze -> bright gold -> pale champagne finish + horn rim light
-   Same mark in Header (breathing + glow only) & Hero (full animation).
+   TRADER PRO LIVE — Canonical Gold Bull Logo & 6-Part Animation Engine
+   1) Asset: faceted brushed-gold bull head inside crisp thin gold ring
+      (shared verbatim across header, hero, favicon, apple-touch-icon, loader)
+   2) Glow ring: crisp ring + diffused soft outer halo pulsing with breath
+   3) Shine sweep: masked diagonal metallic sheen (ease-in-out, rest phase)
+   4) Breathing: slow 4.0s ease-in-out scale/translate of bull + ring
+   5) Orbital rings: two faint tilted elliptical orbits (back + front depth,
+      opposite rotation speeds via GPU transform)
+   6) Eye glow: bias-reactive bloom (gold/green BULLISH, red/amber BEARISH)
+   Strictly GPU transform/opacity only · Respects prefers-reduced-motion.
    ===================================================================== */
 (function (global) {
   function palette(bias) {
@@ -13,27 +16,33 @@
       return {
         c0: '#fff0e6', c1: '#e4b394', c2: '#b8764a', c3: '#7a3f1d', c4: '#3b1810',
         ring: '#d48c5a', rim: '#f8c9a8',
-        eyeCore: '#fca5a5', eyeGlow: '#dc2626', eyeOpacity: 0.62,
-        aura: 'rgba(220, 90, 70, 0.24)', plate: 'BEARISH', plateColor: '#f87171'
+        eyeBloom: '#ef4444', eyeMid: '#f59e0b', eyeCore: '#fde68a', eyeOpacity: 0.9,
+        aura: 'rgba(239, 68, 68, 0.28)', auraMid: 'rgba(212, 120, 74, 0.14)',
+        plate: 'BEARISH', plateColor: '#f87171',
+        orbitColor: 'rgba(228, 146, 108, 0.42)', orbitGlint: '#fca5a5'
       };
     }
     if (bias === 'NEUTRAL') {
       return {
         c0: '#fbf3d5', c1: '#dfcb92', c2: '#b59a55', c3: '#75602c', c4: '#332810',
         ring: '#c9b06b', rim: '#f5e4b0',
-        eyeCore: '#fde68a', eyeGlow: '#d97706', eyeOpacity: 0.72,
-        aura: 'rgba(217, 179, 85, 0.20)', plate: 'NEUTRAL', plateColor: '#fbbf24'
+        eyeBloom: '#d97706', eyeMid: '#dfcb92', eyeCore: '#fef3c7', eyeOpacity: 0.78,
+        aura: 'rgba(217, 179, 85, 0.22)', auraMid: 'rgba(181, 154, 85, 0.10)',
+        plate: 'NEUTRAL', plateColor: '#fbbf24',
+        orbitColor: 'rgba(201, 176, 107, 0.36)', orbitGlint: '#fde68a'
       };
     }
     return {
       c0: '#fff7d6', c1: '#f5d67b', c2: '#d4af37', c3: '#9a7116', c4: '#4e3504',
       ring: '#f0cc5e', rim: '#fff4c8',
-      eyeCore: '#fcd34d', eyeGlow: '#f59e0b', eyeOpacity: 0.96,
-      aura: 'rgba(245, 214, 123, 0.34)', plate: 'BULLISH', plateColor: '#f5d67b'
+      eyeBloom: '#4ade80', eyeMid: '#f5d67b', eyeCore: '#fff6c2', eyeOpacity: 0.98,
+      aura: 'rgba(245, 214, 123, 0.36)', auraMid: 'rgba(212, 175, 55, 0.16)',
+      plate: 'BULLISH', plateColor: '#f5d67b',
+      orbitColor: 'rgba(240, 204, 94, 0.44)', orbitGlint: '#fff3b8'
     };
   }
 
-  // Canonical sculpted silhouette (shared by header, hero, AND clipPath mask)
+  // Canonical sculpted silhouette (shared by header, hero, favicon, AND clipPath mask)
   const SILHOUETTE_CLIP = `
     <path d="M62 72 C34 58, 22 30, 44 16 C40 36, 52 52, 76 61 L100 48 L124 61 C148 52, 160 36, 156 16 C178 30, 166 58, 138 72 L148 79 L152 107 L132 146 L100 168 L68 146 L48 107 L52 79 Z"/>
   `;
@@ -68,10 +77,12 @@
       <ellipse cx="90" cy="148" rx="4.2" ry="2.7" fill="#120c02"/>
       <ellipse cx="110" cy="148" rx="4.2" ry="2.7" fill="#120c02"/>
 
-      <!-- Warm amber eyes with gentle pulse -->
+      <!-- Bias-reactive eyes with layered soft bloom + gentle pulse (GPU opacity only) -->
       <g class="bull-eyes-anim" style="opacity:${p.eyeOpacity}">
-        <polygon points="65,94 88,101 71,109" fill="${p.eyeGlow}" opacity="0.42"/>
-        <polygon points="135,94 112,101 129,109" fill="${p.eyeGlow}" opacity="0.42"/>
+        <ellipse cx="76" cy="101" rx="14" ry="9" fill="${p.eyeBloom}" opacity="0.28"/>
+        <ellipse cx="124" cy="101" rx="14" ry="9" fill="${p.eyeBloom}" opacity="0.28"/>
+        <polygon points="64,93 89,101 70,110" fill="${p.eyeMid}" opacity="0.58"/>
+        <polygon points="136,93 111,101 130,110" fill="${p.eyeMid}" opacity="0.58"/>
         <polygon points="67,96 86,102 72,108" fill="${p.eyeCore}"/>
         <polygon points="133,96 114,102 128,108" fill="${p.eyeCore}"/>
       </g>
@@ -83,13 +94,50 @@
   }
 
   /**
-   * Simplified Header Mini-Logo: breathing + soft glow only (60fps transform/opacity)
+   * Build tilted elliptical orbital ring layer with back/front depth split.
+   * `side`: 'back' (upper arc behind bull) or 'front' (lower arc in front of bull).
+   * Using SVG clipRect on the un-rotated ellipse inside a tilted group gives true 3D depth,
+   * while a GPU-rotated dashed track + glint dot spins smoothly around the ellipse plane.
+   */
+  function ellipticalOrbit(cx, cy, rx, ry, tiltDeg, spinClass, color, glintColor, side, uid, strokeW = 1.05) {
+    const sy = (ry / rx).toFixed(4);
+    const arcD = side === 'back'
+      ? `M ${-rx} 0 A ${rx} ${ry} 0 0 1 ${rx} 0`
+      : `M ${rx} 0 A ${rx} ${ry} 0 0 1 ${-rx} 0`;
+    const clipY = side === 'back' ? -(rx + 18) : 0;
+    const clipId = `orbClip_${uid}_${side}`;
+    return `
+      <g transform="translate(${cx}, ${cy}) rotate(${tiltDeg})" aria-hidden="true">
+        <defs>
+          <clipPath id="${clipId}">
+            <rect x="${-(rx + 20)}" y="${clipY}" width="${(rx + 20) * 2}" height="${rx + 20}"/>
+          </clipPath>
+        </defs>
+        <path d="${arcD}" fill="none" stroke="${color}" stroke-width="${strokeW}" opacity="${side === 'front' ? '0.42' : '0.28'}"/>
+        <g clip-path="url(#${clipId})">
+          <g transform="scale(1, ${sy})">
+            <g class="${spinClass}">
+              <circle cx="0" cy="0" r="${rx}" fill="none" stroke="${color}" stroke-width="${(strokeW * 1.15).toFixed(2)}" stroke-dasharray="22 28 6 24" opacity="${side === 'front' ? '0.78' : '0.52'}"/>
+              <circle cx="${rx}" cy="0" r="${side === 'front' ? 4.2 : 3.4}" fill="${glintColor}" opacity="${side === 'front' ? '0.88' : '0.55'}"/>
+              <circle cx="${rx}" cy="0" r="${side === 'front' ? 8.5 : 6.5}" fill="${glintColor}" opacity="${side === 'front' ? '0.24' : '0.12'}"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    `;
+  }
+
+  /**
+   * Header Mini-Logo: exact same gold bull asset + all 6 lightweight GPU effects
+   * (glow ring halo, masked diagonal shine sweep, slow breathing, faint tilted orbital,
+   * bias-reactive eye glow).
    */
   const getHeaderBullSVG = (bias = 'BULLISH') => {
     const p = palette(bias);
+    const mode = bias === 'BEARISH' ? 'bear' : bias === 'NEUTRAL' ? 'neu' : 'bull';
     return `
-      <span class="bull-mini-wrap bull-mini-${bias === 'BEARISH' ? 'bear' : bias === 'NEUTRAL' ? 'neu' : 'bull'}">
-        <span class="bull-mini-glow" style="box-shadow:0 0 14px ${p.aura}"></span>
+      <span class="bull-mini-wrap bull-mini-${mode}">
+        <span class="bull-mini-halo" style="background:radial-gradient(circle, ${p.aura} 0%, ${p.auraMid} 48%, rgba(0,0,0,0) 74%)"></span>
         <svg viewBox="0 0 200 200" width="38" height="38" class="bull-mini-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="bmMain" x1="12%" y1="0%" x2="88%" y2="100%">
@@ -106,11 +154,30 @@
               <stop offset="0%" stop-color="${bias === 'BEARISH' ? '#241111' : '#1f1a0d'}"/>
               <stop offset="100%" stop-color="#080a0e"/>
             </radialGradient>
+            <linearGradient id="bmShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+              <stop offset="46%" stop-color="rgba(255,248,214,0.68)"/>
+              <stop offset="54%" stop-color="rgba(255,255,240,0.92)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+            <clipPath id="bmRingClip">
+              <circle cx="100" cy="100" r="91"/>
+            </clipPath>
           </defs>
-          <circle cx="100" cy="100" r="93" fill="url(#bmBg)" stroke="${p.ring}" stroke-width="5.5"/>
-          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,245,200,0.22)" stroke-width="1.6"/>
+          <!-- Crisp thin gold ring & obsidian core -->
+          <circle cx="100" cy="100" r="93" fill="url(#bmBg)" stroke="${p.ring}" stroke-width="5.2"/>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,245,200,0.22)" stroke-width="1.5"/>
+          <!-- Subtle back orbital -->
+          ${ellipticalOrbit(100, 102, 86, 26, -18, 'bull-orb-cw-fast', p.orbitColor, p.orbitGlint, 'back', 'bmA', 2.2)}
+          <!-- Canonical gold bull mark -->
           <g transform="translate(100,104) scale(0.82) translate(-100,-96)">
             ${bullPaths(p, 'bm')}
+          </g>
+          <!-- Subtle front orbital -->
+          ${ellipticalOrbit(100, 102, 86, 26, -18, 'bull-orb-cw-fast', p.orbitColor, p.orbitGlint, 'front', 'bmA', 2.2)}
+          <!-- Masked diagonal shine sweep inside ring -->
+          <g clip-path="url(#bmRingClip)">
+            <rect x="-90" y="-10" width="56" height="220" fill="url(#bmShineGrad)" class="bull-shine-mini"/>
           </g>
         </svg>
       </span>
@@ -118,17 +185,18 @@
   };
 
   /**
-   * Full Hero Crest: breathing head, synced golden glow ring, counter-rotating
-   * dashed orbitals, silhouette-masked diagonal gold shine sweep every ~5s,
-   * warm amber pulsing eyes, and reactive H4 bias plate.
+   * Hero Crest: exact same canonical bull mark + full 6-part animation spec:
+   * glow ring halo, masked diagonal sheen, 4.0s breathing bull+ring, two opposite-speed
+   * tilted elliptical orbital rings (true back/front layering), bias-reactive eye glow.
    */
   const getHeroBullSVG = (bias = 'BULLISH') => {
     const p = palette(bias);
     const mode = bias === 'BEARISH' ? 'bear' : bias === 'NEUTRAL' ? 'neutral' : 'bull';
     return `
       <div class="bull-hero-stage bull-mode-${mode}">
-        <div class="bull-glow-ring" style="border-color:${p.ring};box-shadow:0 0 32px ${p.aura}, inset 0 0 22px ${p.aura}"></div>
-        <svg viewBox="0 0 240 256" class="bull-hero-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Muse Trader Pro animated gold bull reacting to ${p.plate} H4 bias">
+        <!-- Diffused outer halo glow (GPU opacity/transform only, synced to breathing) -->
+        <div class="bull-halo-bloom" style="background:radial-gradient(circle, ${p.aura} 0%, ${p.auraMid} 42%, rgba(0,0,0,0) 70%)"></div>
+        <svg viewBox="0 0 240 256" class="bull-hero-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trader Pro Live animated gold bull reacting to ${p.plate} H4 bias">
           <defs>
             <linearGradient id="bhMain" x1="10%" y1="0%" x2="90%" y2="100%">
               <stop offset="0%" stop-color="${p.c0}"/>
@@ -141,56 +209,56 @@
               <stop offset="0%" stop-color="${p.c3}"/>
               <stop offset="100%" stop-color="${p.c4}"/>
             </linearGradient>
-            <linearGradient id="bhRim" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(255,240,180,0.08)"/>
-              <stop offset="50%" stop-color="${p.ring}"/>
-              <stop offset="100%" stop-color="rgba(255,240,180,0.08)"/>
-            </linearGradient>
             <radialGradient id="bhGlow" cx="50%" cy="46%" r="50%">
               <stop offset="0%" stop-color="${p.aura}"/>
-              <stop offset="66%" stop-color="rgba(212,175,55,0.05)"/>
+              <stop offset="58%" stop-color="${p.auraMid}"/>
               <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
             </radialGradient>
             <linearGradient id="bhShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-              <stop offset="45%" stop-color="rgba(255,248,214,0.72)"/>
-              <stop offset="55%" stop-color="rgba(255,255,240,0.92)"/>
+              <stop offset="44%" stop-color="rgba(255,248,214,0.62)"/>
+              <stop offset="52%" stop-color="rgba(255,255,244,0.92)"/>
               <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
             </linearGradient>
             <clipPath id="bhSilhouetteClip">
               ${SILHOUETTE_CLIP}
             </clipPath>
+            <clipPath id="bhCrestClip">
+              <circle cx="120" cy="116" r="88"/>
+            </clipPath>
           </defs>
 
-          <!-- Breathing ambient aura -->
-          <circle cx="120" cy="116" r="106" fill="url(#bhGlow)" class="bull-aura-pulse"/>
+          <!-- Ambient inner glow synced to breath -->
+          <circle cx="120" cy="116" r="108" fill="url(#bhGlow)" class="bull-aura-pulse"/>
 
-          <!-- Solid golden halo ring -->
-          <circle cx="120" cy="116" r="91" fill="none" stroke="${p.ring}" stroke-width="1.6" opacity="0.58" class="bull-halo-ring"/>
+          <!-- Faint elliptical orbital rings — BACK halves (behind bull) -->
+          ${ellipticalOrbit(120, 118, 108, 34, -20, 'bull-orb-cw', p.orbitColor, p.orbitGlint, 'back', 'bhA', 1.15)}
+          ${ellipticalOrbit(120, 118, 100, 29, 24, 'bull-orb-ccw', p.orbitColor, p.orbitGlint, 'back', 'bhB', 0.95)}
 
-          <!-- Counter-rotating dashed orbital rings -->
-          <g class="bull-ring-outer" opacity="0.78">
-            <circle cx="120" cy="116" r="100" fill="none" stroke="url(#bhRim)" stroke-width="1.4" stroke-dasharray="18 8 3 8"/>
-          </g>
-          <g class="bull-ring-inner" opacity="0.48">
-            <circle cx="120" cy="116" r="83" fill="none" stroke="${p.ring}" stroke-width="1.05" stroke-dasharray="4 10"/>
-          </g>
+          <!-- Breathing bull + crisp thin gold ring group (4.0s ease-in-out) -->
+          <g class="bull-crest-breathe">
+            <!-- Crisp thin gold glow ring + subtle inner hairline -->
+            <circle cx="120" cy="116" r="88" fill="rgba(8,10,14,0.62)" stroke="${p.ring}" stroke-width="1.85"/>
+            <circle cx="120" cy="116" r="82" fill="none" stroke="rgba(255,245,200,0.2)" stroke-width="0.9"/>
 
-          <!-- Subtle sparkle particles -->
-          <g class="bull-particles">
-            <circle cx="30" cy="62" r="2.0" fill="${p.ring}" class="bp bp1"/>
-            <circle cx="210" cy="56" r="1.9" fill="${p.c0}" class="bp bp2"/>
-            <circle cx="24" cy="144" r="1.7" fill="${p.ring}" class="bp bp3"/>
-            <circle cx="214" cy="136" r="2.1" fill="${p.c0}" class="bp bp4"/>
-          </g>
+            <!-- Canonical bull head -->
+            <g transform="translate(20, 22)">
+              ${bullPaths(p, 'bh')}
+              <!-- Diagonal metallic sheen masked directly to bull silhouette -->
+              <g clip-path="url(#bhSilhouetteClip)">
+                <rect x="-120" y="-20" width="76" height="230" fill="url(#bhShineGrad)" class="bull-shine-bar"/>
+              </g>
+            </g>
 
-          <!-- Breathing bull head + silhouette-masked diagonal gold shine sweep -->
-          <g class="bull-head-breathe" transform="translate(20, 22)">
-            ${bullPaths(p, 'bh')}
-            <g clip-path="url(#bhSilhouetteClip)">
-              <rect x="-120" y="-20" width="84" height="230" fill="url(#bhShineGrad)" class="bull-shine-bar"/>
+            <!-- Subtle rim sheen across the crisp ring edge -->
+            <g clip-path="url(#bhCrestClip)" opacity="0.22">
+              <rect x="-40" y="0" width="52" height="240" fill="url(#bhShineGrad)" class="bull-shine-ring"/>
             </g>
           </g>
+
+          <!-- Faint elliptical orbital rings — FRONT halves (in front of bull for 3D depth) -->
+          ${ellipticalOrbit(120, 118, 108, 34, -20, 'bull-orb-cw', p.orbitColor, p.orbitGlint, 'front', 'bhA', 1.15)}
+          ${ellipticalOrbit(120, 118, 100, 29, 24, 'bull-orb-ccw', p.orbitColor, p.orbitGlint, 'front', 'bhB', 0.95)}
 
           <!-- Reactive H4 Bias Plate cleanly below rings -->
           <g transform="translate(72, 226)">

@@ -2131,7 +2131,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .quick-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---------------- MUSE TRADER PRO GOLD BULL ANIMATION ---------------- */
+/* ---------------- TRADER PRO LIVE 6-PART GOLD BULL ANIMATION ---------------- */
 .bull-mini-wrap {
   position: relative;
   display: inline-grid;
@@ -2139,18 +2139,20 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   width: 38px;
   height: 38px;
 }
-.bull-mini-glow {
+.bull-mini-halo {
   position: absolute;
-  inset: 2px;
+  inset: -6px;
   border-radius: 50%;
   pointer-events: none;
-  animation: glowBreath 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+  animation: haloBreath 4s ease-in-out infinite;
 }
 .bull-mini-svg {
   position: relative;
   z-index: 1;
+  display: block;
   will-change: transform;
-  animation: miniBreath 3.6s ease-in-out infinite;
+  animation: crestBreathMini 4s ease-in-out infinite;
 }
 
 .bull-hero-stage {
@@ -2159,18 +2161,18 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   place-items: center;
   width: 100%;
   max-width: 248px;
+  aspect-ratio: 240 / 256;
 }
-.bull-glow-ring {
+.bull-halo-bloom {
   position: absolute;
-  width: 75.833%;
+  width: 96%;
   aspect-ratio: 1 / 1;
-  top: 9.766%;
-  left: 12.083%;
+  top: 0.5%;
+  left: 2%;
   border-radius: 50%;
-  border: 1.5px solid #f0cc5e;
   pointer-events: none;
   will-change: transform, opacity;
-  animation: glowBreath 3.6s ease-in-out infinite;
+  animation: haloBreath 4s ease-in-out infinite;
 }
 .bull-hero-stage .bull-hero-svg {
   position: relative;
@@ -2178,65 +2180,104 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   width: 100%;
   height: auto;
   display: block;
-  animation: none; /* breathing now applied delicately to bull head only */
-  filter: drop-shadow(0 12px 26px rgba(212, 175, 55, 0.24));
+  animation: none;
 }
-.bull-head-breathe {
-  transform-origin: 100px 96px;
+.bull-crest-breathe {
+  transform-origin: 120px 116px;
   will-change: transform;
-  animation: headBreath 3.6s ease-in-out infinite;
+  animation: crestBreath 4s ease-in-out infinite;
 }
 .bull-aura-pulse {
   transform-origin: 120px 116px;
   will-change: transform, opacity;
-  animation: glowBreath 3.6s ease-in-out infinite;
+  animation: haloBreath 4s ease-in-out infinite;
 }
-.bull-halo-ring {
-  transform-origin: 120px 116px;
-  will-change: transform, opacity;
-  animation: glowBreath 3.6s ease-in-out infinite;
-}
-.bull-ring-outer {
-  transform-origin: 120px 116px;
+.bull-orb-cw {
+  transform-origin: 0px 0px;
   will-change: transform;
-  animation: ringRotate 28s linear infinite;
+  animation: orbitSpinCW 24s linear infinite;
 }
-.bull-ring-inner {
-  transform-origin: 120px 116px;
+.bull-orb-cw-fast {
+  transform-origin: 0px 0px;
   will-change: transform;
-  animation: ringRotateReverse 20s linear infinite;
+  animation: orbitSpinCW 16s linear infinite;
+}
+.bull-orb-ccw {
+  transform-origin: 0px 0px;
+  will-change: transform;
+  animation: orbitSpinCCW 18s linear infinite;
 }
 .bull-shine-bar {
   will-change: transform, opacity;
-  animation: shineSweep 5.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+  animation: shineSweepHero 5.6s ease-in-out infinite;
+}
+.bull-shine-ring {
+  will-change: transform, opacity;
+  animation: shineSweepRing 5.6s ease-in-out infinite;
+}
+.bull-shine-mini {
+  will-change: transform, opacity;
+  animation: shineSweepMini 5.6s ease-in-out infinite;
 }
 .bull-eyes-anim {
   will-change: opacity;
-  animation: eyeAmberPulse 3.6s ease-in-out infinite;
+  animation: eyeBloomPulse 4s ease-in-out infinite;
 }
 
-@keyframes headBreath {
-  0%, 100% { transform: translate(20px, 22px) scale(1); }
-  50% { transform: translate(20px, 19.5px) scale(1.018); }
+@keyframes crestBreath {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-2.2px) scale(1.018); }
 }
-@keyframes miniBreath {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.032); }
+@keyframes crestBreathMini {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-0.6px) scale(1.022); }
 }
-@keyframes glowBreath {
-  0%, 100% { opacity: 0.56; transform: scale(0.985); }
-  50% { opacity: 1; transform: scale(1.03); }
+@keyframes haloBreath {
+  0%, 100% { opacity: 0.56; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.045); }
 }
-@keyframes shineSweep {
-  0%, 12% { transform: translateX(-10px) skewX(-22deg); opacity: 0; }
-  22% { opacity: 0.85; }
-  48% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
+@keyframes orbitSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbitSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes shineSweepHero {
+  0%, 18% { transform: translateX(-18px) skewX(-22deg); opacity: 0; }
+  28% { opacity: 0.88; }
+  46% { transform: translateX(305px) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(305px) skewX(-22deg); opacity: 0; }
+}
+@keyframes shineSweepRing {
+  0%, 20% { transform: translateX(-40px) skewX(-22deg); opacity: 0; }
+  31% { opacity: 0.72; }
+  49% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
   100% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
 }
-@keyframes eyeAmberPulse {
-  0%, 100% { opacity: 0.72; }
+@keyframes shineSweepMini {
+  0%, 20% { transform: translateX(-16px) skewX(-22deg); opacity: 0; }
+  31% { opacity: 0.8; }
+  49% { transform: translateX(270px) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(270px) skewX(-22deg); opacity: 0; }
+}
+@keyframes eyeBloomPulse {
+  0%, 100% { opacity: 0.74; }
   50% { opacity: 1; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .bull-mini-halo, .bull-mini-svg, .bull-halo-bloom, .bull-crest-breathe,
+  .bull-aura-pulse, .bull-orb-cw, .bull-orb-cw-fast, .bull-orb-ccw,
+  .bull-shine-bar, .bull-shine-ring, .bull-shine-mini, .bull-eyes-anim {
+    animation: none !important;
+  }
+  .bull-shine-bar, .bull-shine-ring, .bull-shine-mini { opacity: 0 !important; }
+}
+body.no-anim .bull-shine-bar,
+body.no-anim .bull-shine-ring,
+body.no-anim .bull-shine-mini { opacity: 0 !important; }
 
 .ticker-feed-dot {
   width: 6px;

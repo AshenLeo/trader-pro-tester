@@ -891,9 +891,10 @@
       "c4": "#4e3504",
       "ring": "#f0cc5e",
       "rim": "#fff4c8",
-      "eyeCore": "#fcd34d",
-      "eyeGlow": "#f59e0b",
-      "aura": "rgba(245, 214, 123, 0.34)",
+      "eyeBloom": "#4ade80",
+      "eyeMid": "#f5d67b",
+      "eyeCore": "#fff6c2",
+      "aura": "rgba(245, 214, 123, 0.36)",
       "plateColor": "#f5d67b"
     },
     "bearishPalette": {
@@ -904,9 +905,10 @@
       "c4": "#3b1810",
       "ring": "#d48c5a",
       "rim": "#f8c9a8",
-      "eyeCore": "#fca5a5",
-      "eyeGlow": "#dc2626",
-      "aura": "rgba(220, 90, 70, 0.24)",
+      "eyeBloom": "#ef4444",
+      "eyeMid": "#f59e0b",
+      "eyeCore": "#fde68a",
+      "aura": "rgba(239, 68, 68, 0.28)",
       "plateColor": "#f87171"
     },
     "neutralPalette": {
@@ -921,6 +923,64 @@
       "eyeGlow": "#d97706",
       "aura": "rgba(217, 179, 85, 0.20)",
       "plateColor": "#fbbf24"
+    },
+    "animations": {
+      "breathing": {
+        "duration": "4s",
+        "easing": "ease-in-out",
+        "property": "transform",
+        "scope": "bull + crisp gold ring"
+      },
+      "glowRing": {
+        "duration": "4s",
+        "easing": "ease-in-out",
+        "property": "transform, opacity",
+        "layer": "outer diffused radial halo"
+      },
+      "shineSweep": {
+        "duration": "5.6s",
+        "easing": "ease-in-out",
+        "property": "transform, opacity",
+        "mask": "silhouette + ring clipPath",
+        "activeIn": [
+          "header",
+          "hero"
+        ]
+      },
+      "orbitalRings": {
+        "orbitA": {
+          "rx": 108,
+          "ry": 34,
+          "tiltDeg": -20,
+          "direction": "CW",
+          "duration": "24s",
+          "depth": "back+front"
+        },
+        "orbitB": {
+          "rx": 100,
+          "ry": 29,
+          "tiltDeg": 24,
+          "direction": "CCW",
+          "duration": "18s",
+          "depth": "back+front"
+        },
+        "headerOrbit": {
+          "rx": 86,
+          "ry": 26,
+          "tiltDeg": -18,
+          "direction": "CW",
+          "duration": "16s",
+          "depth": "back+front"
+        }
+      },
+      "eyeGlow": {
+        "duration": "4s",
+        "easing": "ease-in-out",
+        "property": "opacity",
+        "bullish": "#4ade80/#f5d67b/#fff6c2",
+        "bearish": "#ef4444/#f59e0b/#fde68a"
+      },
+      "reducedMotion": "prefers-reduced-motion: reduce + body.no-anim"
     }
   }
 }

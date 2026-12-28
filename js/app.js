@@ -23,7 +23,7 @@
   }
 
   function formatFeedSummary() {
-    const { text: feedText } = formatFeedSummary();
+    const fs = engine.getFeedSummary();
     const parts = [];
     if (fs.liveCount) parts.push(`${fs.liveCount} LIVE`);
     if (fs.proxyCount) parts.push(`${fs.proxyCount} PROXY`);
@@ -297,7 +297,7 @@
     const activeStrat = engine.getStrategy(spec.id);
     const biasClass = activeStrat.h4Bias === 'BEARISH' ? 'bias-bear' : activeStrat.h4Bias === 'NEUTRAL' ? 'bias-neutral' : '';
     const sess = S.getActiveSessionInfo();
-    const fs = engine.getFeedSummary();
+    const { text: feedText } = formatFeedSummary();
 
     const ranked = engine.getMarketList().map(mk => ({ m: mk, strat: engine.getStrategy(mk.spec.id) }));
     const openPreview = engine.state.openPositions.slice(0, 6);

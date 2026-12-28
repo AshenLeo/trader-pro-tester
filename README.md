@@ -5,7 +5,8 @@
 A mobile-first dark obsidian & gold trading simulator featuring an **H4-first confluence engine**, **7 markets** (with free no-key live/proxy quotes and automatic per-market `SIM` fallback), strict **70–80 AED** risk sizing, Plan A/B setups, manual `BUY`/`SELL` demo execution, journal & stats, **46 working tools**, and the animated **Muse Trader Pro** gold bull emblem.
 
 ## Live Demo URL
-- **Netlify Free Tier (Preview):** https://gilded-lily-2c0e82.netlify.app *(unclaimed anonymous Netlify Drop deploy; protected by temporary preview password `My-Drop-Site` until claimed — claim to make permanent and rename to `trader-pro-tester.netlify.app`)*
+- **Netlify Free Tier (Public, No Password):** https://trader-pro-tester.netlify.app/ *(auto-deployed from `main` via Netlify continuous deployment)*
+- **GitHub Repository:** https://github.com/AshenLeo/trader-pro-tester *(public, branch `main`)*
 - **Local Deploy Artifact:** `netlify-deploy/index.html` and `dist/trader_pro_tester.html` (identical self-contained single-file HTML)
 
 ## Free No-Key Market Data Sources (Automatic Per-Market `SIM` Fallback)

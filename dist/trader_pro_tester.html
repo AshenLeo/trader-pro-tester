@@ -557,13 +557,8 @@ button { cursor: pointer; }
 }
 
 .hero-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgba(245, 223, 144, 0.055) 50%, transparent 65%);
-  background-size: 220% 100%;
-  animation: heroSweep 7.5s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
+  content: none;
 }
 
 .hero-copy { position: relative; z-index: 2; }
@@ -1897,10 +1892,6 @@ button { cursor: pointer; }
   50% { opacity: 0.9; }
 }
 
-@keyframes heroSweep {
-  0% { background-position: 220% 0; }
-  65%, 100% { background-position: -120% 0; }
-}
 
 @keyframes fadeSlide {
   from { opacity: 0; transform: translateY(6px); }
@@ -2225,17 +2216,37 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   will-change: transform;
   animation: orbitSpinCCW 18s linear infinite;
 }
-.bull-shine-bar {
-  will-change: transform, opacity;
-  animation: shineSweepHero 5.6s ease-in-out infinite;
+.bull-hero-shine-mask {
+  position: absolute;
+  width: 73.333%;
+  aspect-ratio: 1 / 1;
+  left: 13.333%;
+  top: 10.9375%;
+  border-radius: 50%;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  z-index: 2;
 }
-.bull-shine-ring {
-  will-change: transform, opacity;
-  animation: shineSweepRing 5.6s ease-in-out infinite;
+.bull-mini-shine-mask {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  z-index: 2;
 }
-.bull-shine-mini {
+.bull-shine-streak {
+  position: absolute;
+  top: -28%;
+  left: -45%;
+  width: 28%;
+  height: 156%;
+  background: linear-gradient(90deg, rgba(255, 246, 206, 0) 0%, rgba(255, 246, 206, 0.30) 50%, rgba(255, 246, 206, 0) 100%);
+  pointer-events: none;
   will-change: transform, opacity;
-  animation: shineSweepMini 5.6s ease-in-out infinite;
+  animation: cssSheenSweep 5.6s ease-in-out infinite;
 }
 .bull-eyes-anim {
   will-change: opacity;
@@ -2262,23 +2273,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   from { transform: rotate(360deg); }
   to { transform: rotate(0deg); }
 }
-@keyframes shineSweepHero {
-  0%, 18% { transform: translateX(-18px) skewX(-22deg); opacity: 0; }
-  28% { opacity: 0.88; }
-  46% { transform: translateX(305px) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(305px) skewX(-22deg); opacity: 0; }
-}
-@keyframes shineSweepRing {
-  0%, 20% { transform: translateX(-40px) skewX(-22deg); opacity: 0; }
+@keyframes cssSheenSweep {
+  0%, 24% { transform: translate3d(-10%, 0, 0) rotate(24deg); opacity: 0; }
   31% { opacity: 0.72; }
-  49% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
-}
-@keyframes shineSweepMini {
-  0%, 20% { transform: translateX(-16px) skewX(-22deg); opacity: 0; }
-  31% { opacity: 0.8; }
-  49% { transform: translateX(270px) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(270px) skewX(-22deg); opacity: 0; }
+  45% { transform: translate3d(680%, 0, 0) rotate(24deg); opacity: 0; }
+  100% { transform: translate3d(680%, 0, 0) rotate(24deg); opacity: 0; }
 }
 @keyframes eyeBloomPulse {
   0%, 100% { opacity: 0.74; }
@@ -2288,24 +2287,28 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 @media (prefers-reduced-motion: reduce) {
   .bull-mini-halo, .bull-mini-svg, .bull-halo-bloom, .bull-crest-breathe,
   .bull-aura-pulse, .bull-orb-cw, .bull-orb-cw-fast, .bull-orb-ccw,
-  .bull-shine-bar, .bull-shine-ring, .bull-shine-mini, .bull-eyes-anim {
+  .bull-shine-streak, .bull-eyes-anim {
     animation: none !important;
   }
-  .bull-shine-bar, .bull-shine-ring, .bull-shine-mini { opacity: 0 !important; }
+  .bull-shine-streak { opacity: 0 !important; }
 }
-body.no-anim .bull-shine-bar,
-body.no-anim .bull-shine-ring,
-body.no-anim .bull-shine-mini { opacity: 0 !important; }
+body.no-anim .bull-shine-streak { opacity: 0 !important; }
 
+.badge-connecting {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+}
 .ticker-feed-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #fbbf24;
+  background: #94a3b8;
 }
 .ticker-feed-dot.live { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.75); }
 .ticker-feed-dot.proxy { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.65); }
+.ticker-feed-dot.connecting { background: #94a3b8; animation: pulseDot 1.4s ease-in-out infinite; }
 .ticker-feed-dot.sim { background: #fbbf24; }
 
 .feed-meta-line {
@@ -2399,13 +2402,8 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
     linear-gradient(135deg, rgba(19, 18, 22, 0.96) 0%, rgba(10, 11, 15, 0.98) 58%, rgba(28, 14, 14, 0.96) 100%);
 }
 .pnl-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(112deg, transparent 36%, rgba(245, 223, 144, 0.05) 50%, transparent 64%);
-  background-size: 230% 100%;
-  animation: heroSweep 8.5s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
+  content: none;
 }
 
 .pnl-hero-left {
@@ -2858,8 +2856,9 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
    TRADER PRO LIVE — Canonical Gold Bull Logo & 6-Part Animation Engine
    1) Asset: faceted brushed-gold bull head inside crisp thin gold ring
       (shared verbatim across header, hero, favicon, apple-touch-icon, loader)
-   2) Glow ring: crisp ring + diffused soft outer halo pulsing with breath
-   3) Shine sweep: masked diagonal metallic sheen (ease-in-out, rest phase)
+   2) Glow ring: crisp ring + diffused outer radial halo pulsing with breath
+   3) Shine sweep: PURE CSS circular-clipped narrow low-opacity metallic sheen
+      (NO SVG <rect> GPU transform escapes on mobile WebKit/Blink!)
    4) Breathing: slow 4.0s ease-in-out scale/translate of bull + ring
    5) Orbital rings: two faint tilted elliptical orbits (back + front depth,
       opposite rotation speeds via GPU transform)
@@ -2897,11 +2896,6 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
       orbitColor: 'rgba(240, 204, 94, 0.44)', orbitGlint: '#fff3b8'
     };
   }
-
-  // Canonical sculpted silhouette (shared by header, hero, favicon, AND clipPath mask)
-  const SILHOUETTE_CLIP = `
-    <path d="M62 72 C34 58, 22 30, 44 16 C40 36, 52 52, 76 61 L100 48 L124 61 C148 52, 160 36, 156 16 C178 30, 166 58, 138 72 L148 79 L152 107 L132 146 L100 168 L68 146 L48 107 L52 79 Z"/>
-  `;
 
   function bullPaths(p, gp) {
     return `
@@ -2951,9 +2945,6 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
 
   /**
    * Build tilted elliptical orbital ring layer with back/front depth split.
-   * `side`: 'back' (upper arc behind bull) or 'front' (lower arc in front of bull).
-   * Using SVG clipRect on the un-rotated ellipse inside a tilted group gives true 3D depth,
-   * while a GPU-rotated dashed track + glint dot spins smoothly around the ellipse plane.
    */
   function ellipticalOrbit(cx, cy, rx, ry, tiltDeg, spinClass, color, glintColor, side, uid, strokeW = 1.05) {
     const sy = (ry / rx).toFixed(4);
@@ -2984,9 +2975,8 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
   }
 
   /**
-   * Header Mini-Logo: exact same gold bull asset + all 6 lightweight GPU effects
-   * (glow ring halo, masked diagonal shine sweep, slow breathing, faint tilted orbital,
-   * bias-reactive eye glow).
+   * Header Mini-Logo: canonical bull + all 6 lightweight GPU effects.
+   * Shine uses pure CSS border-radius:50% + overflow:hidden container so it can NEVER escape!
    */
   const getHeaderBullSVG = (bias = 'BULLISH') => {
     const p = palette(bias);
@@ -3010,47 +3000,31 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
               <stop offset="0%" stop-color="${bias === 'BEARISH' ? '#241111' : '#1f1a0d'}"/>
               <stop offset="100%" stop-color="#080a0e"/>
             </radialGradient>
-            <linearGradient id="bmShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-              <stop offset="46%" stop-color="rgba(255,248,214,0.68)"/>
-              <stop offset="54%" stop-color="rgba(255,255,240,0.92)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-            </linearGradient>
-            <clipPath id="bmRingClip">
-              <circle cx="100" cy="100" r="91"/>
-            </clipPath>
           </defs>
-          <!-- Crisp thin gold ring & obsidian core -->
           <circle cx="100" cy="100" r="93" fill="url(#bmBg)" stroke="${p.ring}" stroke-width="5.2"/>
           <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,245,200,0.22)" stroke-width="1.5"/>
-          <!-- Subtle back orbital -->
           ${ellipticalOrbit(100, 102, 86, 26, -18, 'bull-orb-cw-fast', p.orbitColor, p.orbitGlint, 'back', 'bmA', 2.2)}
-          <!-- Canonical gold bull mark -->
           <g transform="translate(100,104) scale(0.82) translate(-100,-96)">
             ${bullPaths(p, 'bm')}
           </g>
-          <!-- Subtle front orbital -->
           ${ellipticalOrbit(100, 102, 86, 26, -18, 'bull-orb-cw-fast', p.orbitColor, p.orbitGlint, 'front', 'bmA', 2.2)}
-          <!-- Masked diagonal shine sweep inside ring -->
-          <g clip-path="url(#bmRingClip)">
-            <rect x="-90" y="-10" width="56" height="220" fill="url(#bmShineGrad)" class="bull-shine-mini"/>
-          </g>
         </svg>
+        <span class="bull-mini-shine-mask" aria-hidden="true"><span class="bull-shine-streak"></span></span>
       </span>
     `;
   };
 
   /**
-   * Hero Crest: exact same canonical bull mark + full 6-part animation spec:
-   * glow ring halo, masked diagonal sheen, 4.0s breathing bull+ring, two opposite-speed
-   * tilted elliptical orbital rings (true back/front layering), bias-reactive eye glow.
+   * Hero Crest: canonical bull + full 6-part animation spec.
+   * Shine uses pure CSS circular mask overlay strictly matching crest circle (r=88 of 240x256)
+   * with overflow:hidden, contain:paint, pointer-events:none — mathematically impossible to leak
+   * across hero card text on ANY mobile or desktop browser!
    */
   const getHeroBullSVG = (bias = 'BULLISH') => {
     const p = palette(bias);
     const mode = bias === 'BEARISH' ? 'bear' : bias === 'NEUTRAL' ? 'neutral' : 'bull';
     return `
       <div class="bull-hero-stage bull-mode-${mode}">
-        <!-- Diffused outer halo glow (GPU opacity/transform only, synced to breathing) -->
         <div class="bull-halo-bloom" style="background:radial-gradient(circle, ${p.aura} 0%, ${p.auraMid} 42%, rgba(0,0,0,0) 70%)"></div>
         <svg viewBox="0 0 240 256" class="bull-hero-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trader Pro Live animated gold bull reacting to ${p.plate} H4 bias">
           <defs>
@@ -3070,49 +3044,24 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
               <stop offset="58%" stop-color="${p.auraMid}"/>
               <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
             </radialGradient>
-            <linearGradient id="bhShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-              <stop offset="44%" stop-color="rgba(255,248,214,0.62)"/>
-              <stop offset="52%" stop-color="rgba(255,255,244,0.92)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-            </linearGradient>
-            <clipPath id="bhSilhouetteClip">
-              ${SILHOUETTE_CLIP}
-            </clipPath>
-            <clipPath id="bhCrestClip">
-              <circle cx="120" cy="116" r="88"/>
-            </clipPath>
           </defs>
 
-          <!-- Ambient inner glow synced to breath -->
           <circle cx="120" cy="116" r="108" fill="url(#bhGlow)" class="bull-aura-pulse"/>
 
-          <!-- Faint elliptical orbital rings — BACK halves (behind bull) -->
+          <!-- Faint elliptical orbital rings — BACK halves -->
           ${ellipticalOrbit(120, 118, 108, 34, -20, 'bull-orb-cw', p.orbitColor, p.orbitGlint, 'back', 'bhA', 1.15)}
           ${ellipticalOrbit(120, 118, 100, 29, 24, 'bull-orb-ccw', p.orbitColor, p.orbitGlint, 'back', 'bhB', 0.95)}
 
           <!-- Breathing bull + crisp thin gold ring group (4.0s ease-in-out) -->
           <g class="bull-crest-breathe">
-            <!-- Crisp thin gold glow ring + subtle inner hairline -->
             <circle cx="120" cy="116" r="88" fill="rgba(8,10,14,0.62)" stroke="${p.ring}" stroke-width="1.85"/>
             <circle cx="120" cy="116" r="82" fill="none" stroke="rgba(255,245,200,0.2)" stroke-width="0.9"/>
-
-            <!-- Canonical bull head -->
             <g transform="translate(20, 22)">
               ${bullPaths(p, 'bh')}
-              <!-- Diagonal metallic sheen masked directly to bull silhouette -->
-              <g clip-path="url(#bhSilhouetteClip)">
-                <rect x="-120" y="-20" width="76" height="230" fill="url(#bhShineGrad)" class="bull-shine-bar"/>
-              </g>
-            </g>
-
-            <!-- Subtle rim sheen across the crisp ring edge -->
-            <g clip-path="url(#bhCrestClip)" opacity="0.22">
-              <rect x="-40" y="0" width="52" height="240" fill="url(#bhShineGrad)" class="bull-shine-ring"/>
             </g>
           </g>
 
-          <!-- Faint elliptical orbital rings — FRONT halves (in front of bull for 3D depth) -->
+          <!-- Faint elliptical orbital rings — FRONT halves -->
           ${ellipticalOrbit(120, 118, 108, 34, -20, 'bull-orb-cw', p.orbitColor, p.orbitGlint, 'front', 'bhA', 1.15)}
           ${ellipticalOrbit(120, 118, 100, 29, 24, 'bull-orb-ccw', p.orbitColor, p.orbitGlint, 'front', 'bhB', 0.95)}
 
@@ -3122,6 +3071,8 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
             <text x="48" y="14.5" text-anchor="middle" fill="${p.plateColor}" font-size="9.5" font-weight="800" letter-spacing="1.4" font-family="ui-monospace, monospace">H4 · ${p.plate}</text>
           </g>
         </svg>
+        <!-- Strictly clipped circular metallic sheen overlay matching r=88 of 240x256 -->
+        <span class="bull-hero-shine-mask" aria-hidden="true"><span class="bull-shine-streak"></span></span>
       </div>
     `;
   };
@@ -4169,11 +4120,11 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
           liveAsk: null,
           slTpGuardUntil: 0,
           feed: {
-            status: 'sim',
-            kind: 'sim',
-            badge: 'SIM',
-            source: 'Simulated',
-            detail: 'Ref Dec 28, 2026',
+            status: 'connecting',
+            kind: 'connecting',
+            badge: 'CONNECTING',
+            source: 'Connecting…',
+            detail: 'Fetching live quote',
             updatedAt: null,
             apiTime: null,
             lastError: null,
@@ -4250,6 +4201,16 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
             if (Number.isFinite(pm.high24h)) fresh.markets[sym].high24h = pm.high24h;
             if (Number.isFinite(pm.low24h)) fresh.markets[sym].low24h = pm.low24h;
             fresh.markets[sym].favorite = Boolean(pm.favorite);
+          }
+          if (!fresh.settings.livePricesEnabled) {
+            fresh.markets[sym].feed = {
+              ...fresh.markets[sym].feed,
+              status: 'sim',
+              kind: 'sim',
+              badge: 'SIM',
+              source: 'Simulated',
+              detail: 'Live prices off'
+            };
           }
         });
         return fresh;
@@ -4439,8 +4400,9 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
       const list = this.getMarketList();
       const liveCount = list.filter(m => m.feed.status === 'live').length;
       const proxyCount = list.filter(m => m.feed.status === 'proxy').length;
-      const simCount = list.length - liveCount - proxyCount;
-      return { liveCount, proxyCount, simCount, total: list.length };
+      const connectingCount = list.filter(m => m.feed.status === 'connecting').length;
+      const simCount = list.length - liveCount - proxyCount - connectingCount;
+      return { liveCount, proxyCount, connectingCount, simCount, total: list.length };
     }
 
     getMarketList() {
@@ -4659,8 +4621,8 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
 
       Object.values(this.state.markets).forEach(m => {
         const spec = m.spec;
-        // Skip simulated micro-drift when a healthy LIVE or PROXY quote is active!
-        if (this.isMarketLive(spec.id)) {
+        // Skip simulated micro-drift while connecting OR when a healthy LIVE/PROXY quote is active!
+        if (m.feed?.status === 'connecting' || this.isMarketLive(spec.id)) {
           return;
         }
         m.prevPrice = m.price;
@@ -6758,22 +6720,17 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO LIVE — Free No-Key Live Price Feed Manager
-   7/7 Markets Mapped · Automatic Per-Market SIM Fallback · Zero Keys
-   Staggered polling · Pauses when tab hidden · Rebase-safe switching
+   TRADER PRO LIVE — Unified Live Price Feed Manager
+   1) Primary: server proxy /api/markets (single atomic JSON, zero CORS flaps)
+   2) Fallback: direct keyless browser CORS endpoints per market
+   3) Anti-flap hysteresis: requires 2 consecutive misses before downgrading
+      an active LIVE/PROXY market to SIM. Starts CONNECTING (never fake SIM).
    ===================================================================== */
 (function (global) {
   const FEED_CONFIGS = {
     BTCUSD: {
       intervalMs: 6000,
       sources: [
-        {
-          name: 'Coinbase Spot',
-          kind: 'live',
-          badge: 'LIVE',
-          url: 'https://api.coinbase.com/v2/prices/BTC-USD/spot',
-          parse: d => ({ price: Number(d?.data?.amount), note: 'BTC-USD Spot' })
-        },
         {
           name: 'OKX Spot',
           kind: 'live',
@@ -6783,6 +6740,13 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
             const x = d?.data?.[0];
             return { price: Number(x?.last), bid: Number(x?.bidPx), ask: Number(x?.askPx), note: 'BTC-USDT Spot' };
           }
+        },
+        {
+          name: 'Coinbase Spot',
+          kind: 'live',
+          badge: 'LIVE',
+          url: 'https://api.coinbase.com/v2/prices/BTC-USD/spot',
+          parse: d => ({ price: Number(d?.data?.amount), note: 'BTC-USD Spot' })
         },
         {
           name: 'CoinGecko',
@@ -6910,17 +6874,22 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
     }
   };
 
-  async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+  async function fetchJsonWithTimeout(url, timeoutMs = 5000, isSameOrigin = false) {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     try {
       const resp = await fetch(url, {
         method: 'GET',
-        mode: 'cors',
+        mode: isSameOrigin ? 'same-origin' : 'cors',
         cache: 'no-store',
+        headers: { Accept: 'application/json' },
         signal: ctrl ? ctrl.signal : undefined
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const ct = (resp.headers && resp.headers.get && resp.headers.get('content-type')) || '';
+      if (isSameOrigin && ct && !ct.includes('json')) {
+        throw new Error(`Expected JSON, got ${ct}`);
+      }
       return await resp.json();
     } finally {
       if (timer) clearTimeout(timer);
@@ -6930,10 +6899,14 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
   class LiveFeedManager {
     constructor(engine) {
       this.engine = engine;
+      this.proxyTimer = null;
       this.timers = new Map();
       this.running = false;
-      this.forceBlocked = false; // allows user/QA to verify SIM fallback safely
+      this.forceBlocked = false;
       this.backoff = new Map();
+      this.failStreak = new Map();
+      this.proxyAvailable = null; // null = unknown, true/false after probe
+      this.proxyIntervalMs = 7000;
       this.visBound = () => this.handleVisibility();
     }
 
@@ -6948,18 +6921,22 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
 
     stop() {
       this.running = false;
-      this.timers.forEach(id => clearTimeout(id));
-      this.timers.clear();
+      this.clearTimers();
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', this.visBound);
       }
     }
 
+    clearTimers() {
+      if (this.proxyTimer) { clearTimeout(this.proxyTimer); this.proxyTimer = null; }
+      this.timers.forEach(id => clearTimeout(id));
+      this.timers.clear();
+    }
+
     handleVisibility() {
       if (!this.running) return;
       if (document.hidden) {
-        this.timers.forEach(id => clearTimeout(id));
-        this.timers.clear();
+        this.clearTimers();
       } else {
         this.scheduleAll();
       }
@@ -6968,46 +6945,134 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
     setForceFallback(flag) {
       this.forceBlocked = Boolean(flag);
       if (this.forceBlocked) {
+        this.clearTimers();
         Object.keys(FEED_CONFIGS).forEach(sym => {
+          this.failStreak.set(sym, 99);
           this.engine.setMarketFeedFallback(sym, 'Simulated fallback test enabled');
         });
       } else {
+        this.failStreak.clear();
         this.refreshNow();
       }
     }
 
     scheduleAll() {
-      this.timers.forEach(id => clearTimeout(id));
-      this.timers.clear();
+      this.clearTimers();
       if (!this.engine.state.settings.livePricesEnabled) {
         Object.keys(FEED_CONFIGS).forEach(sym => {
           this.engine.setMarketFeedFallback(sym, 'Live prices disabled in Settings');
         });
         return;
       }
-      const syms = Object.keys(FEED_CONFIGS);
-      syms.forEach((sym, i) => {
-        // Stagger initial requests by 550ms to stay polite on public endpoints
-        const delay = 250 + i * 550;
-        const tid = setTimeout(() => this.pollMarket(sym), delay);
-        this.timers.set(sym, tid);
-      });
+      if (this.forceBlocked) {
+        Object.keys(FEED_CONFIGS).forEach(sym => {
+          this.engine.setMarketFeedFallback(sym, 'Fallback test mode active');
+        });
+        return;
+      }
+      // On http(s) origins, prefer atomic server proxy /api/markets first!
+      const isHttp = typeof location !== 'undefined' && /^https?:$/.test(location.protocol);
+      if (isHttp && this.proxyAvailable !== false) {
+        this.pollServerProxy();
+      } else {
+        this.scheduleDirectAll();
+      }
     }
 
     refreshNow() {
       if (!this.engine.state.settings.livePricesEnabled) return;
       this.backoff.clear();
+      this.failStreak.clear();
+      this.proxyAvailable = null;
       this.scheduleAll();
     }
 
-    async pollMarket(sym) {
-      if (!this.running) return;
-      if (!this.engine.state.settings.livePricesEnabled) {
-        this.engine.setMarketFeedFallback(sym, 'Live prices disabled');
-        return;
+    applyQuoteSuccess(sym, quote) {
+      this.failStreak.delete(sym);
+      this.backoff.delete(sym);
+      this.engine.applyLiveQuote(sym, quote);
+    }
+
+    recordMarketFailure(sym, errMsg) {
+      const prev = this.failStreak.get(sym) || 0;
+      const next = prev + 1;
+      this.failStreak.set(sym, next);
+      const m = this.engine.getMarket(sym);
+      const wasLive = m.feed && (m.feed.status === 'live' || m.feed.status === 'proxy');
+      // Anti-flapping hysteresis: hold last valid live/proxy price through 1 transient error;
+      // drop honestly to SIM only after 2 consecutive misses (or on initial connect failure).
+      if (!wasLive || next >= 2) {
+        this.engine.setMarketFeedFallback(sym, errMsg);
       }
+    }
+
+    async pollServerProxy() {
+      if (!this.running || !this.engine.state.settings.livePricesEnabled || this.forceBlocked) return;
       if (typeof document !== 'undefined' && document.hidden) return;
 
+      let missingSyms = [];
+      let proxyOk = false;
+      try {
+        const data = await fetchJsonWithTimeout('/api/markets', 6000, true);
+        if (data && data.markets && typeof data.markets === 'object') {
+          proxyOk = true;
+          this.proxyAvailable = true;
+          Object.keys(FEED_CONFIGS).forEach(sym => {
+            const q = data.markets[sym];
+            if (q && Number.isFinite(Number(q.price)) && Number(q.price) > 0) {
+              this.applyQuoteSuccess(sym, {
+                price: Number(q.price),
+                bid: Number.isFinite(Number(q.bid)) && Number(q.bid) > 0 ? Number(q.bid) : null,
+                ask: Number.isFinite(Number(q.ask)) && Number(q.ask) > 0 ? Number(q.ask) : null,
+                source: q.source || '/api/markets',
+                kind: q.kind || 'live',
+                badge: q.badge || (q.kind === 'proxy' ? 'PROXY' : 'LIVE'),
+                detail: q.detail || q.source || 'Server proxy',
+                apiTime: q.apiTime || q.fetchedAt || data.generatedAt || null,
+                url: '/api/markets',
+                intervalSec: Math.round(this.proxyIntervalMs / 1000)
+              });
+            } else {
+              missingSyms.push(sym);
+            }
+          });
+        }
+      } catch (e) {
+        this.proxyAvailable = false;
+      }
+
+      if (!proxyOk) {
+        // Fallback smoothly to direct browser CORS polling (e.g. local static server / file artifact)
+        this.scheduleDirectAll();
+        return;
+      }
+
+      // Fill any single missing market via direct browser CORS fallback
+      if (missingSyms.length) {
+        missingSyms.forEach((sym, i) => {
+          setTimeout(() => this.pollDirectMarket(sym, true), 150 + i * 250);
+        });
+      }
+
+      if (this.running && this.engine.state.settings.livePricesEnabled && !this.forceBlocked) {
+        this.proxyTimer = setTimeout(() => this.pollServerProxy(), this.proxyIntervalMs);
+      }
+    }
+
+    scheduleDirectAll() {
+      this.timers.forEach(id => clearTimeout(id));
+      this.timers.clear();
+      const syms = Object.keys(FEED_CONFIGS);
+      syms.forEach((sym, i) => {
+        const delay = 150 + i * 350;
+        const tid = setTimeout(() => this.pollDirectMarket(sym, false), delay);
+        this.timers.set(sym, tid);
+      });
+    }
+
+    async pollDirectMarket(sym, oneShot = false) {
+      if (!this.running || !this.engine.state.settings.livePricesEnabled) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
       const cfg = FEED_CONFIGS[sym];
       if (!cfg) return;
 
@@ -7019,10 +7084,10 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
       } else {
         for (const src of cfg.sources) {
           try {
-            const json = await fetchJsonWithTimeout(src.url, 5500);
+            const json = await fetchJsonWithTimeout(src.url, 5500, false);
             const parsed = src.parse(json);
             if (parsed && Number.isFinite(parsed.price) && parsed.price > 0) {
-              this.engine.applyLiveQuote(sym, {
+              this.applyQuoteSuccess(sym, {
                 price: parsed.price,
                 bid: Number.isFinite(parsed.bid) && parsed.bid > 0 ? parsed.bid : null,
                 ask: Number.isFinite(parsed.ask) && parsed.ask > 0 ? parsed.ask : null,
@@ -7034,7 +7099,6 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
                 url: src.url,
                 intervalSec: Math.round(cfg.intervalMs / 1000)
               });
-              this.backoff.delete(sym);
               success = true;
               break;
             }
@@ -7046,15 +7110,15 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
       }
 
       if (!success) {
-        this.engine.setMarketFeedFallback(sym, lastErr);
+        this.recordMarketFailure(sym, lastErr);
         const tries = (this.backoff.get(sym) || 0) + 1;
         this.backoff.set(sym, Math.min(tries, 4));
       }
 
-      if (this.running && this.engine.state.settings.livePricesEnabled) {
+      if (!oneShot && this.running && this.engine.state.settings.livePricesEnabled && !this.forceBlocked) {
         const failTries = this.backoff.get(sym) || 0;
         const nextMs = success ? cfg.intervalMs : Math.min(60000, cfg.intervalMs * (1 + failTries));
-        const tid = setTimeout(() => this.pollMarket(sym), nextMs);
+        const tid = setTimeout(() => this.pollDirectMarket(sym, false), nextMs);
         this.timers.set(sym, tid);
       }
     }
@@ -7076,26 +7140,42 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
   const feedManager = window.TPTFeeds ? new window.TPTFeeds.LiveFeedManager(engine) : null;
 
   function feedBadge(m) {
-    const f = m.feed || { status: 'sim', badge: 'SIM', source: 'Simulated' };
+    const f = m.feed || { status: 'connecting', badge: 'CONNECTING', source: 'Connecting…' };
     if (f.status === 'live') return `<span class="badge badge-live"><span class="ready-pulse-dot"></span>${f.badge || 'LIVE'}</span>`;
     if (f.status === 'proxy') return `<span class="badge badge-proxy">${f.badge || 'PROXY'}</span>`;
+    if (f.status === 'connecting') return `<span class="badge badge-connecting">CONNECTING</span>`;
     return `<span class="badge badge-sim">SIM</span>`;
   }
 
   function feedAgo(m) {
     const f = m.feed;
-    if (!f || !f.updatedAt || f.status === 'sim') return 'SIM';
+    if (!f || f.status === 'connecting') return 'Connecting…';
+    if (!f.updatedAt || f.status === 'sim') return 'SIM';
     const sec = Math.max(0, Math.round((Date.now() - f.updatedAt) / 1000));
     return sec < 60 ? `${sec}s ago` : `${Math.floor(sec / 60)}m ${sec % 60}s ago`;
   }
 
   function formatFeedSummary() {
     const fs = engine.getFeedSummary();
+    if (fs.liveCount + fs.proxyCount === 0 && fs.connectingCount > 0) {
+      return { fs, text: 'CONNECTING…' };
+    }
     const parts = [];
     if (fs.liveCount) parts.push(`${fs.liveCount} LIVE`);
     if (fs.proxyCount) parts.push(`${fs.proxyCount} PROXY`);
+    if (fs.connectingCount) parts.push(`${fs.connectingCount} SYNC`);
     if (fs.simCount) parts.push(`${fs.simCount} SIM`);
-    return { fs, text: parts.join(' · ') || '7 SIM' };
+    return { fs, text: parts.join(' · ') || 'CONNECTING…' };
+  }
+
+  function displaySpotPrice(m) {
+    if (m.feed?.status === 'connecting' && !m.feed?.updatedAt) return '—';
+    return S.formatPrice(m.price, m.spec.decimals);
+  }
+
+  function displayBidAskLine(m, ba) {
+    if (m.feed?.status === 'connecting' && !m.feed?.updatedAt) return 'Connecting to live quote…';
+    return `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
   }
 
   const ui = {
@@ -7269,19 +7349,20 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
 
     const running = engine.state.settings.simRunning;
     $('#simStatusDot').classList.toggle('running', running);
-    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (running ? 'SIM' : 'OFF');
+    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (fs.connectingCount > 0 ? 'SYNC' : (running ? 'SIM' : 'OFF'));
     $('#simSpeedSelect').value = String(engine.state.settings.simSpeed || 1);
 
     $('#tickerStrip').innerHTML = engine.getMarketList().map(m => {
       const chgPct = ((m.price - m.open24h) / m.open24h) * 100;
       const up = chgPct >= 0;
       const flash = m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : '';
-      const fStatus = m.feed?.status || 'sim';
-      return `<button class="ticker-pill ${m.spec.id === ui.selectedSymbol ? 'selected' : ''}" data-pick-sym="${m.spec.id}" title="${m.spec.name} · ${m.feed?.badge || 'SIM'} (${m.feed?.source || 'Simulated'})">
+      const fStatus = m.feed?.status || 'connecting';
+      const isConn = fStatus === 'connecting' && !m.feed?.updatedAt;
+      return `<button class="ticker-pill ${m.spec.id === ui.selectedSymbol ? 'selected' : ''}" data-pick-sym="${m.spec.id}" title="${m.spec.name} · ${m.feed?.badge || 'CONNECTING'} (${m.feed?.source || 'Connecting…'})">
         <span class="ticker-feed-dot ${fStatus}" aria-hidden="true"></span>
         <span class="ticker-sym">${m.spec.name}</span>
-        <span class="ticker-price ${flash}">${S.formatPrice(m.price, m.spec.decimals)}</span>
-        <span class="ticker-chg ${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chgPct.toFixed(2)}%</span>
+        <span class="ticker-price ${flash}">${displaySpotPrice(m)}</span>
+        <span class="ticker-chg ${isConn ? 'muted-text' : (up ? 'bull-text' : 'bear-text')}">${isConn ? '…' : `${up ? '+' : ''}${chgPct.toFixed(2)}%`}</span>
       </button>`;
     }).join('');
     $$('[data-pick-sym]').forEach(el => el.onclick = () => {
@@ -7312,9 +7393,9 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
               <span class="ms-name">${m.spec.name}</span>
               ${feedBadge(m)}
             </div>
-            <div class="ms-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${S.formatPrice(m.price, m.spec.decimals)}</div>
+            <div class="ms-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${displaySpotPrice(m)}</div>
             <div class="ms-row">
-              <span class="${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chg.toFixed(2)}%</span>
+              <span class="${(m.feed?.status === 'connecting' && !m.feed?.updatedAt) ? 'muted-text' : (up ? 'bull-text' : 'bear-text')}">${(m.feed?.status === 'connecting' && !m.feed?.updatedAt) ? 'Syncing…' : `${up ? '+' : ''}${chg.toFixed(2)}%`}</span>
               <span class="${strat.h4Bias === 'BULLISH' ? 'bull-text' : strat.h4Bias === 'BEARISH' ? 'bear-text' : 'wait-text'}" style="font-weight:700">${strat.h4Bias.slice(0, 4)}</span>
             </div>
             <div class="ms-spark">${C.renderSparklineSVG(m.sparkline, up, 118, 24)}</div>
@@ -7438,10 +7519,10 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
                 <span id="homeFeedBadge">${feedBadge(m)}</span>
                 ${biasBadge(activeStrat.h4Bias)}
               </div>
-              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spd ${(ba.spread / spec.pipSize).toFixed(1)}</div>
+              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">${displayBidAskLine(m, ba)}</div>
             </div>
             <div style="text-align:right">
-              <div id="homeLiveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:22px;font-weight:850;line-height:1.1">${S.formatPrice(m.price, spec.decimals)}</div>
+              <div id="homeLiveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:22px;font-weight:850;line-height:1.1">${displaySpotPrice(m)}</div>
               <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:11.5px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</div>
             </div>
           </div>
@@ -7671,7 +7752,7 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
             </div>
             <div class="mc-mid">
               <div>
-                <div class="mc-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${S.formatPrice(m.price, m.spec.decimals)}</div>
+                <div class="mc-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${displaySpotPrice(m)}</div>
                 <div class="mc-change ${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chgPct.toFixed(2)}% (${up ? '+' : ''}${chgPts.toFixed(m.spec.decimals)})</div>
               </div>
               ${C.renderSparklineSVG(m.sparkline, up)}
@@ -7764,7 +7845,7 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
                 <div id="tradeFeedMeta" class="mono muted-text" style="font-size:11.5px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spd ${(ba.spread / spec.pipSize).toFixed(1)} · ATR ${S.formatPrice(spec.atrH4, spec.decimals)}</div>
               </div>
               <div style="text-align:right">
-                <div id="liveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:24px;font-weight:850">${S.formatPrice(m.price, spec.decimals)}</div>
+                <div id="liveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:24px;font-weight:850">${displaySpotPrice(m)}</div>
                 <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:12px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</div>
               </div>
             </div>
@@ -8369,6 +8450,7 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge badge-live">${fs.liveCount} LIVE</span>
             <span class="badge badge-proxy">${fs.proxyCount} PROXY</span>
+            ${fs.connectingCount ? `<span class="badge badge-connecting">${fs.connectingCount} CONNECTING</span>` : ''}
             <span class="badge badge-sim">${fs.simCount} SIM</span>
           </div>
         </div>
@@ -8386,7 +8468,7 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
                 <td><strong>${m.spec.name}</strong> <span class="muted-text mono">${m.spec.id}</span></td>
                 <td>${feedBadge(m)}</td>
                 <td>${f.source || 'Simulated'}</td>
-                <td class="right mono">${S.formatPrice(m.price, m.spec.decimals)}</td>
+                <td class="right mono">${displaySpotPrice(m)}</td>
                 <td class="mono muted-text">${f.intervalSec ? f.intervalSec + 's' : '1s sim'}</td>
                 <td class="mono muted-text">${feedAgo(m)}</td>
                 <td class="muted-text" style="white-space:normal;max-width:240px;font-size:11px">${f.lastError || f.detail || 'Simulated'}</td>
@@ -8571,7 +8653,7 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
           const ba = engine.getBidAsk(m.spec.id);
           const spotEl = $('#liveSpotPrice');
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const badgeEl = $('#tradeFeedBadge');
@@ -8596,13 +8678,13 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
           const ba = engine.getBidAsk(m.spec.id);
           const spotEl = $('#homeLiveSpotPrice');
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const badgeEl = $('#homeFeedBadge');
           if (badgeEl) badgeEl.innerHTML = feedBadge(m);
           const srcEl = $('#homeSourceLine');
-          if (srcEl) srcEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
+          if (srcEl) srcEl.textContent = displayBidAskLine(m, ba);
           drawActiveHomeChart();
         }
       }, 450);
@@ -8633,17 +8715,17 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
           const ba = engine.getBidAsk(m.spec.id);
           const spotEl = $('#homeLiveSpotPrice');
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const srcEl = $('#homeSourceLine');
-          if (srcEl) srcEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
+          if (srcEl) srcEl.textContent = displayBidAskLine(m, ba);
           drawActiveHomeChart();
         } else if (ui.view === 'trade') {
           const spotEl = $('#liveSpotPrice');
           const m = engine.getMarket(ui.selectedSymbol);
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const srcEl = $('#tradeSourceLine');

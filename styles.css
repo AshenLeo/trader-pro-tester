@@ -539,13 +539,8 @@ button { cursor: pointer; }
 }
 
 .hero-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgba(245, 223, 144, 0.055) 50%, transparent 65%);
-  background-size: 220% 100%;
-  animation: heroSweep 7.5s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
+  content: none;
 }
 
 .hero-copy { position: relative; z-index: 2; }
@@ -1879,10 +1874,6 @@ button { cursor: pointer; }
   50% { opacity: 0.9; }
 }
 
-@keyframes heroSweep {
-  0% { background-position: 220% 0; }
-  65%, 100% { background-position: -120% 0; }
-}
 
 @keyframes fadeSlide {
   from { opacity: 0; transform: translateY(6px); }
@@ -2207,17 +2198,37 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   will-change: transform;
   animation: orbitSpinCCW 18s linear infinite;
 }
-.bull-shine-bar {
-  will-change: transform, opacity;
-  animation: shineSweepHero 5.6s ease-in-out infinite;
+.bull-hero-shine-mask {
+  position: absolute;
+  width: 73.333%;
+  aspect-ratio: 1 / 1;
+  left: 13.333%;
+  top: 10.9375%;
+  border-radius: 50%;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  z-index: 2;
 }
-.bull-shine-ring {
-  will-change: transform, opacity;
-  animation: shineSweepRing 5.6s ease-in-out infinite;
+.bull-mini-shine-mask {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  z-index: 2;
 }
-.bull-shine-mini {
+.bull-shine-streak {
+  position: absolute;
+  top: -28%;
+  left: -45%;
+  width: 28%;
+  height: 156%;
+  background: linear-gradient(90deg, rgba(255, 246, 206, 0) 0%, rgba(255, 246, 206, 0.30) 50%, rgba(255, 246, 206, 0) 100%);
+  pointer-events: none;
   will-change: transform, opacity;
-  animation: shineSweepMini 5.6s ease-in-out infinite;
+  animation: cssSheenSweep 5.6s ease-in-out infinite;
 }
 .bull-eyes-anim {
   will-change: opacity;
@@ -2244,23 +2255,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   from { transform: rotate(360deg); }
   to { transform: rotate(0deg); }
 }
-@keyframes shineSweepHero {
-  0%, 18% { transform: translateX(-18px) skewX(-22deg); opacity: 0; }
-  28% { opacity: 0.88; }
-  46% { transform: translateX(305px) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(305px) skewX(-22deg); opacity: 0; }
-}
-@keyframes shineSweepRing {
-  0%, 20% { transform: translateX(-40px) skewX(-22deg); opacity: 0; }
+@keyframes cssSheenSweep {
+  0%, 24% { transform: translate3d(-10%, 0, 0) rotate(24deg); opacity: 0; }
   31% { opacity: 0.72; }
-  49% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(310px) skewX(-22deg); opacity: 0; }
-}
-@keyframes shineSweepMini {
-  0%, 20% { transform: translateX(-16px) skewX(-22deg); opacity: 0; }
-  31% { opacity: 0.8; }
-  49% { transform: translateX(270px) skewX(-22deg); opacity: 0; }
-  100% { transform: translateX(270px) skewX(-22deg); opacity: 0; }
+  45% { transform: translate3d(680%, 0, 0) rotate(24deg); opacity: 0; }
+  100% { transform: translate3d(680%, 0, 0) rotate(24deg); opacity: 0; }
 }
 @keyframes eyeBloomPulse {
   0%, 100% { opacity: 0.74; }
@@ -2270,24 +2269,28 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 @media (prefers-reduced-motion: reduce) {
   .bull-mini-halo, .bull-mini-svg, .bull-halo-bloom, .bull-crest-breathe,
   .bull-aura-pulse, .bull-orb-cw, .bull-orb-cw-fast, .bull-orb-ccw,
-  .bull-shine-bar, .bull-shine-ring, .bull-shine-mini, .bull-eyes-anim {
+  .bull-shine-streak, .bull-eyes-anim {
     animation: none !important;
   }
-  .bull-shine-bar, .bull-shine-ring, .bull-shine-mini { opacity: 0 !important; }
+  .bull-shine-streak { opacity: 0 !important; }
 }
-body.no-anim .bull-shine-bar,
-body.no-anim .bull-shine-ring,
-body.no-anim .bull-shine-mini { opacity: 0 !important; }
+body.no-anim .bull-shine-streak { opacity: 0 !important; }
 
+.badge-connecting {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+}
 .ticker-feed-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #fbbf24;
+  background: #94a3b8;
 }
 .ticker-feed-dot.live { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.75); }
 .ticker-feed-dot.proxy { background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, 0.65); }
+.ticker-feed-dot.connecting { background: #94a3b8; animation: pulseDot 1.4s ease-in-out infinite; }
 .ticker-feed-dot.sim { background: #fbbf24; }
 
 .feed-meta-line {
@@ -2381,13 +2384,8 @@ body.no-anim .bull-shine-mini { opacity: 0 !important; }
     linear-gradient(135deg, rgba(19, 18, 22, 0.96) 0%, rgba(10, 11, 15, 0.98) 58%, rgba(28, 14, 14, 0.96) 100%);
 }
 .pnl-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(112deg, transparent 36%, rgba(245, 223, 144, 0.05) 50%, transparent 64%);
-  background-size: 230% 100%;
-  animation: heroSweep 8.5s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
+  content: none;
 }
 
 .pnl-hero-left {

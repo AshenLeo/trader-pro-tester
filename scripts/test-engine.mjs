@@ -169,11 +169,48 @@ liveEngine.setMarketFeedFallback('BTCUSD', 'Simulated block test');
 assert.equal(liveEngine.getMarket('BTCUSD').feed.status, 'sim', 'Fallback switches cleanly to SIM');
 assert.equal(liveEngine.isMarketLive('BTCUSD'), false, 'isMarketLive returns false after fallback');
 
+// 8. Shine Clipping, Netlify API Redirect Order, CONNECTING Initial State & Anti-Flap Hysteresis
+const bullSrc = fs.readFileSync(path.join(root, 'js/bull.js'), 'utf8');
+const cssSrc = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const tomlSrc = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8');
+
+assert.ok(!bullSrc.includes('bull-shine-bar') && !bullSrc.includes('bull-shine-ring') && !bullSrc.includes('bull-shine-mini'), 'No mobile-escaping SVG <rect> shine classes allowed');
+assert.ok(bullSrc.includes('bull-hero-shine-mask') && bullSrc.includes('bull-mini-shine-mask'), 'Strict CSS circular shine masks present in hero and header');
+assert.ok(cssSrc.includes('pointer-events: none') && cssSrc.includes('overflow: hidden') && cssSrc.includes('contain: paint'), 'CSS shine mask enforces overflow:hidden, contain:paint, pointer-events:none');
+assert.ok(!cssSrc.includes('animation: heroSweep'), 'No heroSweep wash over hero card text');
+
+const apiIdx = tomlSrc.indexOf('from = "/api/markets"');
+const spaIdx = tomlSrc.indexOf('from = "/*"');
+assert.ok(tomlSrc.includes('[functions]') && tomlSrc.includes('directory = "netlify/functions"'), 'netlify.toml configures functions directory');
+assert.ok(apiIdx >= 0 && spaIdx > apiIdx, '/api/markets redirect MUST appear BEFORE /* SPA fallback');
+const spaBlock = tomlSrc.slice(spaIdx, spaIdx + 80);
+assert.ok(!spaBlock.includes('force = true'), '/* SPA fallback must NOT have force = true');
+assert.ok(fs.existsSync(path.join(root, 'netlify/functions/markets.mjs')), 'netlify/functions/markets.mjs exists');
+
+// Verify initial feed state is CONNECTING (never fake SIM on boot)
+const connEngine = new sandbox.TPTEngine();
+const initSum = connEngine.getFeedSummary();
+assert.equal(initSum.connectingCount, 7, 'All 7 markets start in CONNECTING state');
+assert.equal(initSum.simCount, 0, 'Zero markets falsely labelled SIM on boot');
+const goldInitPrice = connEngine.getMarket('XAUUSD').price;
+connEngine.tick();
+assert.equal(connEngine.getMarket('XAUUSD').price, goldInitPrice, 'tick() does not drift fake price while CONNECTING');
+
+// Verify anti-flap hysteresis: 1 transient miss keeps LIVE, 2 consecutive misses downgrade to SIM
+const fm = new sandbox.TPTFeeds.LiveFeedManager(connEngine);
+fm.applyQuoteSuccess('BTCUSD', { price: 48200, source: 'OKX Spot', kind: 'live', badge: 'LIVE', intervalSec: 6 });
+assert.equal(connEngine.getMarket('BTCUSD').feed.status, 'live', 'BTC is LIVE');
+fm.recordMarketFailure('BTCUSD', 'transient timeout');
+assert.equal(connEngine.getMarket('BTCUSD').feed.status, 'live', '1st transient miss keeps LIVE (no flap)');
+fm.recordMarketFailure('BTCUSD', 'second timeout');
+assert.equal(connEngine.getMarket('BTCUSD').feed.status, 'sim', '2nd consecutive miss downgrades honestly to SIM');
+
 console.log('✅ ALL TESTS PASSED!');
 console.log(`- 7 markets verified (Dec 28, 2026 ref prices): ${ids.join(', ')}`);
 console.log(`- 6 timeframes verified: ${tfs.join(', ')}`);
 console.log(`- Gold 75 AED position sizing: ${sz.lots} lots (${sz.actualRiskAED.toFixed(2)} AED risk, R:R 1:${sz.rr.toFixed(2)})`);
 console.log(`- 30s realistic tick stability passed (BUY Gold & SELL EURUSD stayed open naturally)`);
 console.log(`- Live feeds (7/7), rebase-safe SL/TP guard, outlier rejection, & SIM fallback verified!`);
+console.log(`- Shine CSS circular clipping, no heroSweep wash, netlify.toml API redirect order, CONNECTING init & hysteresis verified!`);
 console.log(`- Exact 46/46 working tool handlers verified!`);
 console.log(`- Pending orders, partial close, breakeven, trailing stop, CSV export verified!`);

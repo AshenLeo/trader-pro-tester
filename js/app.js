@@ -9,26 +9,42 @@
   const feedManager = window.TPTFeeds ? new window.TPTFeeds.LiveFeedManager(engine) : null;
 
   function feedBadge(m) {
-    const f = m.feed || { status: 'sim', badge: 'SIM', source: 'Simulated' };
+    const f = m.feed || { status: 'connecting', badge: 'CONNECTING', source: 'Connecting…' };
     if (f.status === 'live') return `<span class="badge badge-live"><span class="ready-pulse-dot"></span>${f.badge || 'LIVE'}</span>`;
     if (f.status === 'proxy') return `<span class="badge badge-proxy">${f.badge || 'PROXY'}</span>`;
+    if (f.status === 'connecting') return `<span class="badge badge-connecting">CONNECTING</span>`;
     return `<span class="badge badge-sim">SIM</span>`;
   }
 
   function feedAgo(m) {
     const f = m.feed;
-    if (!f || !f.updatedAt || f.status === 'sim') return 'SIM';
+    if (!f || f.status === 'connecting') return 'Connecting…';
+    if (!f.updatedAt || f.status === 'sim') return 'SIM';
     const sec = Math.max(0, Math.round((Date.now() - f.updatedAt) / 1000));
     return sec < 60 ? `${sec}s ago` : `${Math.floor(sec / 60)}m ${sec % 60}s ago`;
   }
 
   function formatFeedSummary() {
     const fs = engine.getFeedSummary();
+    if (fs.liveCount + fs.proxyCount === 0 && fs.connectingCount > 0) {
+      return { fs, text: 'CONNECTING…' };
+    }
     const parts = [];
     if (fs.liveCount) parts.push(`${fs.liveCount} LIVE`);
     if (fs.proxyCount) parts.push(`${fs.proxyCount} PROXY`);
+    if (fs.connectingCount) parts.push(`${fs.connectingCount} SYNC`);
     if (fs.simCount) parts.push(`${fs.simCount} SIM`);
-    return { fs, text: parts.join(' · ') || '7 SIM' };
+    return { fs, text: parts.join(' · ') || 'CONNECTING…' };
+  }
+
+  function displaySpotPrice(m) {
+    if (m.feed?.status === 'connecting' && !m.feed?.updatedAt) return '—';
+    return S.formatPrice(m.price, m.spec.decimals);
+  }
+
+  function displayBidAskLine(m, ba) {
+    if (m.feed?.status === 'connecting' && !m.feed?.updatedAt) return 'Connecting to live quote…';
+    return `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
   }
 
   const ui = {
@@ -202,19 +218,20 @@
 
     const running = engine.state.settings.simRunning;
     $('#simStatusDot').classList.toggle('running', running);
-    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (running ? 'SIM' : 'OFF');
+    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (fs.connectingCount > 0 ? 'SYNC' : (running ? 'SIM' : 'OFF'));
     $('#simSpeedSelect').value = String(engine.state.settings.simSpeed || 1);
 
     $('#tickerStrip').innerHTML = engine.getMarketList().map(m => {
       const chgPct = ((m.price - m.open24h) / m.open24h) * 100;
       const up = chgPct >= 0;
       const flash = m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : '';
-      const fStatus = m.feed?.status || 'sim';
-      return `<button class="ticker-pill ${m.spec.id === ui.selectedSymbol ? 'selected' : ''}" data-pick-sym="${m.spec.id}" title="${m.spec.name} · ${m.feed?.badge || 'SIM'} (${m.feed?.source || 'Simulated'})">
+      const fStatus = m.feed?.status || 'connecting';
+      const isConn = fStatus === 'connecting' && !m.feed?.updatedAt;
+      return `<button class="ticker-pill ${m.spec.id === ui.selectedSymbol ? 'selected' : ''}" data-pick-sym="${m.spec.id}" title="${m.spec.name} · ${m.feed?.badge || 'CONNECTING'} (${m.feed?.source || 'Connecting…'})">
         <span class="ticker-feed-dot ${fStatus}" aria-hidden="true"></span>
         <span class="ticker-sym">${m.spec.name}</span>
-        <span class="ticker-price ${flash}">${S.formatPrice(m.price, m.spec.decimals)}</span>
-        <span class="ticker-chg ${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chgPct.toFixed(2)}%</span>
+        <span class="ticker-price ${flash}">${displaySpotPrice(m)}</span>
+        <span class="ticker-chg ${isConn ? 'muted-text' : (up ? 'bull-text' : 'bear-text')}">${isConn ? '…' : `${up ? '+' : ''}${chgPct.toFixed(2)}%`}</span>
       </button>`;
     }).join('');
     $$('[data-pick-sym]').forEach(el => el.onclick = () => {
@@ -245,9 +262,9 @@
               <span class="ms-name">${m.spec.name}</span>
               ${feedBadge(m)}
             </div>
-            <div class="ms-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${S.formatPrice(m.price, m.spec.decimals)}</div>
+            <div class="ms-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${displaySpotPrice(m)}</div>
             <div class="ms-row">
-              <span class="${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chg.toFixed(2)}%</span>
+              <span class="${(m.feed?.status === 'connecting' && !m.feed?.updatedAt) ? 'muted-text' : (up ? 'bull-text' : 'bear-text')}">${(m.feed?.status === 'connecting' && !m.feed?.updatedAt) ? 'Syncing…' : `${up ? '+' : ''}${chg.toFixed(2)}%`}</span>
               <span class="${strat.h4Bias === 'BULLISH' ? 'bull-text' : strat.h4Bias === 'BEARISH' ? 'bear-text' : 'wait-text'}" style="font-weight:700">${strat.h4Bias.slice(0, 4)}</span>
             </div>
             <div class="ms-spark">${C.renderSparklineSVG(m.sparkline, up, 118, 24)}</div>
@@ -371,10 +388,10 @@
                 <span id="homeFeedBadge">${feedBadge(m)}</span>
                 ${biasBadge(activeStrat.h4Bias)}
               </div>
-              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spd ${(ba.spread / spec.pipSize).toFixed(1)}</div>
+              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">${displayBidAskLine(m, ba)}</div>
             </div>
             <div style="text-align:right">
-              <div id="homeLiveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:22px;font-weight:850;line-height:1.1">${S.formatPrice(m.price, spec.decimals)}</div>
+              <div id="homeLiveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:22px;font-weight:850;line-height:1.1">${displaySpotPrice(m)}</div>
               <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:11.5px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</div>
             </div>
           </div>
@@ -604,7 +621,7 @@
             </div>
             <div class="mc-mid">
               <div>
-                <div class="mc-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${S.formatPrice(m.price, m.spec.decimals)}</div>
+                <div class="mc-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${displaySpotPrice(m)}</div>
                 <div class="mc-change ${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chgPct.toFixed(2)}% (${up ? '+' : ''}${chgPts.toFixed(m.spec.decimals)})</div>
               </div>
               ${C.renderSparklineSVG(m.sparkline, up)}
@@ -697,7 +714,7 @@
                 <div id="tradeFeedMeta" class="mono muted-text" style="font-size:11.5px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spd ${(ba.spread / spec.pipSize).toFixed(1)} · ATR ${S.formatPrice(spec.atrH4, spec.decimals)}</div>
               </div>
               <div style="text-align:right">
-                <div id="liveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:24px;font-weight:850">${S.formatPrice(m.price, spec.decimals)}</div>
+                <div id="liveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:24px;font-weight:850">${displaySpotPrice(m)}</div>
                 <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:12px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</div>
               </div>
             </div>
@@ -1302,6 +1319,7 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge badge-live">${fs.liveCount} LIVE</span>
             <span class="badge badge-proxy">${fs.proxyCount} PROXY</span>
+            ${fs.connectingCount ? `<span class="badge badge-connecting">${fs.connectingCount} CONNECTING</span>` : ''}
             <span class="badge badge-sim">${fs.simCount} SIM</span>
           </div>
         </div>
@@ -1319,7 +1337,7 @@
                 <td><strong>${m.spec.name}</strong> <span class="muted-text mono">${m.spec.id}</span></td>
                 <td>${feedBadge(m)}</td>
                 <td>${f.source || 'Simulated'}</td>
-                <td class="right mono">${S.formatPrice(m.price, m.spec.decimals)}</td>
+                <td class="right mono">${displaySpotPrice(m)}</td>
                 <td class="mono muted-text">${f.intervalSec ? f.intervalSec + 's' : '1s sim'}</td>
                 <td class="mono muted-text">${feedAgo(m)}</td>
                 <td class="muted-text" style="white-space:normal;max-width:240px;font-size:11px">${f.lastError || f.detail || 'Simulated'}</td>
@@ -1504,7 +1522,7 @@
           const ba = engine.getBidAsk(m.spec.id);
           const spotEl = $('#liveSpotPrice');
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const badgeEl = $('#tradeFeedBadge');
@@ -1529,13 +1547,13 @@
           const ba = engine.getBidAsk(m.spec.id);
           const spotEl = $('#homeLiveSpotPrice');
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const badgeEl = $('#homeFeedBadge');
           if (badgeEl) badgeEl.innerHTML = feedBadge(m);
           const srcEl = $('#homeSourceLine');
-          if (srcEl) srcEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
+          if (srcEl) srcEl.textContent = displayBidAskLine(m, ba);
           drawActiveHomeChart();
         }
       }, 450);
@@ -1566,17 +1584,17 @@
           const ba = engine.getBidAsk(m.spec.id);
           const spotEl = $('#homeLiveSpotPrice');
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const srcEl = $('#homeSourceLine');
-          if (srcEl) srcEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
+          if (srcEl) srcEl.textContent = displayBidAskLine(m, ba);
           drawActiveHomeChart();
         } else if (ui.view === 'trade') {
           const spotEl = $('#liveSpotPrice');
           const m = engine.getMarket(ui.selectedSymbol);
           if (spotEl) {
-            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.textContent = displaySpotPrice(m);
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const srcEl = $('#tradeSourceLine');

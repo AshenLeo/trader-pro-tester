@@ -2,8 +2,9 @@
    TRADER PRO LIVE — Canonical Gold Bull Logo & 6-Part Animation Engine
    1) Asset: faceted brushed-gold bull head inside crisp thin gold ring
       (shared verbatim across header, hero, favicon, apple-touch-icon, loader)
-   2) Glow ring: crisp ring + diffused soft outer halo pulsing with breath
-   3) Shine sweep: masked diagonal metallic sheen (ease-in-out, rest phase)
+   2) Glow ring: crisp ring + diffused outer radial halo pulsing with breath
+   3) Shine sweep: PURE CSS circular-clipped narrow low-opacity metallic sheen
+      (NO SVG <rect> GPU transform escapes on mobile WebKit/Blink!)
    4) Breathing: slow 4.0s ease-in-out scale/translate of bull + ring
    5) Orbital rings: two faint tilted elliptical orbits (back + front depth,
       opposite rotation speeds via GPU transform)
@@ -41,11 +42,6 @@
       orbitColor: 'rgba(240, 204, 94, 0.44)', orbitGlint: '#fff3b8'
     };
   }
-
-  // Canonical sculpted silhouette (shared by header, hero, favicon, AND clipPath mask)
-  const SILHOUETTE_CLIP = `
-    <path d="M62 72 C34 58, 22 30, 44 16 C40 36, 52 52, 76 61 L100 48 L124 61 C148 52, 160 36, 156 16 C178 30, 166 58, 138 72 L148 79 L152 107 L132 146 L100 168 L68 146 L48 107 L52 79 Z"/>
-  `;
 
   function bullPaths(p, gp) {
     return `
@@ -95,9 +91,6 @@
 
   /**
    * Build tilted elliptical orbital ring layer with back/front depth split.
-   * `side`: 'back' (upper arc behind bull) or 'front' (lower arc in front of bull).
-   * Using SVG clipRect on the un-rotated ellipse inside a tilted group gives true 3D depth,
-   * while a GPU-rotated dashed track + glint dot spins smoothly around the ellipse plane.
    */
   function ellipticalOrbit(cx, cy, rx, ry, tiltDeg, spinClass, color, glintColor, side, uid, strokeW = 1.05) {
     const sy = (ry / rx).toFixed(4);
@@ -128,9 +121,8 @@
   }
 
   /**
-   * Header Mini-Logo: exact same gold bull asset + all 6 lightweight GPU effects
-   * (glow ring halo, masked diagonal shine sweep, slow breathing, faint tilted orbital,
-   * bias-reactive eye glow).
+   * Header Mini-Logo: canonical bull + all 6 lightweight GPU effects.
+   * Shine uses pure CSS border-radius:50% + overflow:hidden container so it can NEVER escape!
    */
   const getHeaderBullSVG = (bias = 'BULLISH') => {
     const p = palette(bias);
@@ -154,47 +146,31 @@
               <stop offset="0%" stop-color="${bias === 'BEARISH' ? '#241111' : '#1f1a0d'}"/>
               <stop offset="100%" stop-color="#080a0e"/>
             </radialGradient>
-            <linearGradient id="bmShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-              <stop offset="46%" stop-color="rgba(255,248,214,0.68)"/>
-              <stop offset="54%" stop-color="rgba(255,255,240,0.92)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-            </linearGradient>
-            <clipPath id="bmRingClip">
-              <circle cx="100" cy="100" r="91"/>
-            </clipPath>
           </defs>
-          <!-- Crisp thin gold ring & obsidian core -->
           <circle cx="100" cy="100" r="93" fill="url(#bmBg)" stroke="${p.ring}" stroke-width="5.2"/>
           <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,245,200,0.22)" stroke-width="1.5"/>
-          <!-- Subtle back orbital -->
           ${ellipticalOrbit(100, 102, 86, 26, -18, 'bull-orb-cw-fast', p.orbitColor, p.orbitGlint, 'back', 'bmA', 2.2)}
-          <!-- Canonical gold bull mark -->
           <g transform="translate(100,104) scale(0.82) translate(-100,-96)">
             ${bullPaths(p, 'bm')}
           </g>
-          <!-- Subtle front orbital -->
           ${ellipticalOrbit(100, 102, 86, 26, -18, 'bull-orb-cw-fast', p.orbitColor, p.orbitGlint, 'front', 'bmA', 2.2)}
-          <!-- Masked diagonal shine sweep inside ring -->
-          <g clip-path="url(#bmRingClip)">
-            <rect x="-90" y="-10" width="56" height="220" fill="url(#bmShineGrad)" class="bull-shine-mini"/>
-          </g>
         </svg>
+        <span class="bull-mini-shine-mask" aria-hidden="true"><span class="bull-shine-streak"></span></span>
       </span>
     `;
   };
 
   /**
-   * Hero Crest: exact same canonical bull mark + full 6-part animation spec:
-   * glow ring halo, masked diagonal sheen, 4.0s breathing bull+ring, two opposite-speed
-   * tilted elliptical orbital rings (true back/front layering), bias-reactive eye glow.
+   * Hero Crest: canonical bull + full 6-part animation spec.
+   * Shine uses pure CSS circular mask overlay strictly matching crest circle (r=88 of 240x256)
+   * with overflow:hidden, contain:paint, pointer-events:none — mathematically impossible to leak
+   * across hero card text on ANY mobile or desktop browser!
    */
   const getHeroBullSVG = (bias = 'BULLISH') => {
     const p = palette(bias);
     const mode = bias === 'BEARISH' ? 'bear' : bias === 'NEUTRAL' ? 'neutral' : 'bull';
     return `
       <div class="bull-hero-stage bull-mode-${mode}">
-        <!-- Diffused outer halo glow (GPU opacity/transform only, synced to breathing) -->
         <div class="bull-halo-bloom" style="background:radial-gradient(circle, ${p.aura} 0%, ${p.auraMid} 42%, rgba(0,0,0,0) 70%)"></div>
         <svg viewBox="0 0 240 256" class="bull-hero-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trader Pro Live animated gold bull reacting to ${p.plate} H4 bias">
           <defs>
@@ -214,49 +190,24 @@
               <stop offset="58%" stop-color="${p.auraMid}"/>
               <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
             </radialGradient>
-            <linearGradient id="bhShineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-              <stop offset="44%" stop-color="rgba(255,248,214,0.62)"/>
-              <stop offset="52%" stop-color="rgba(255,255,244,0.92)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-            </linearGradient>
-            <clipPath id="bhSilhouetteClip">
-              ${SILHOUETTE_CLIP}
-            </clipPath>
-            <clipPath id="bhCrestClip">
-              <circle cx="120" cy="116" r="88"/>
-            </clipPath>
           </defs>
 
-          <!-- Ambient inner glow synced to breath -->
           <circle cx="120" cy="116" r="108" fill="url(#bhGlow)" class="bull-aura-pulse"/>
 
-          <!-- Faint elliptical orbital rings — BACK halves (behind bull) -->
+          <!-- Faint elliptical orbital rings — BACK halves -->
           ${ellipticalOrbit(120, 118, 108, 34, -20, 'bull-orb-cw', p.orbitColor, p.orbitGlint, 'back', 'bhA', 1.15)}
           ${ellipticalOrbit(120, 118, 100, 29, 24, 'bull-orb-ccw', p.orbitColor, p.orbitGlint, 'back', 'bhB', 0.95)}
 
           <!-- Breathing bull + crisp thin gold ring group (4.0s ease-in-out) -->
           <g class="bull-crest-breathe">
-            <!-- Crisp thin gold glow ring + subtle inner hairline -->
             <circle cx="120" cy="116" r="88" fill="rgba(8,10,14,0.62)" stroke="${p.ring}" stroke-width="1.85"/>
             <circle cx="120" cy="116" r="82" fill="none" stroke="rgba(255,245,200,0.2)" stroke-width="0.9"/>
-
-            <!-- Canonical bull head -->
             <g transform="translate(20, 22)">
               ${bullPaths(p, 'bh')}
-              <!-- Diagonal metallic sheen masked directly to bull silhouette -->
-              <g clip-path="url(#bhSilhouetteClip)">
-                <rect x="-120" y="-20" width="76" height="230" fill="url(#bhShineGrad)" class="bull-shine-bar"/>
-              </g>
-            </g>
-
-            <!-- Subtle rim sheen across the crisp ring edge -->
-            <g clip-path="url(#bhCrestClip)" opacity="0.22">
-              <rect x="-40" y="0" width="52" height="240" fill="url(#bhShineGrad)" class="bull-shine-ring"/>
             </g>
           </g>
 
-          <!-- Faint elliptical orbital rings — FRONT halves (in front of bull for 3D depth) -->
+          <!-- Faint elliptical orbital rings — FRONT halves -->
           ${ellipticalOrbit(120, 118, 108, 34, -20, 'bull-orb-cw', p.orbitColor, p.orbitGlint, 'front', 'bhA', 1.15)}
           ${ellipticalOrbit(120, 118, 100, 29, 24, 'bull-orb-ccw', p.orbitColor, p.orbitGlint, 'front', 'bhB', 0.95)}
 
@@ -266,6 +217,8 @@
             <text x="48" y="14.5" text-anchor="middle" fill="${p.plateColor}" font-size="9.5" font-weight="800" letter-spacing="1.4" font-family="ui-monospace, monospace">H4 · ${p.plate}</text>
           </g>
         </svg>
+        <!-- Strictly clipped circular metallic sheen overlay matching r=88 of 240x256 -->
+        <span class="bull-hero-shine-mask" aria-hidden="true"><span class="bull-shine-streak"></span></span>
       </div>
     `;
   };

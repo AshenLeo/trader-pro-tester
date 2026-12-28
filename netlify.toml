@@ -2,10 +2,25 @@
   command = "node scripts/build-singlefile.mjs && mkdir -p netlify-deploy && cp dist/trader_pro_tester.html netlify-deploy/index.html"
   publish = "netlify-deploy"
 
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/markets"
+  to = "/.netlify/functions/markets"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, s-maxage=6, stale-while-revalidate=12"
+    X-Content-Type-Options = "nosniff"
 
 [[headers]]
   for = "/*"

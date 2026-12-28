@@ -1,20 +1,15 @@
 /* =====================================================================
-   TRADER PRO LIVE — Free No-Key Live Price Feed Manager
-   7/7 Markets Mapped · Automatic Per-Market SIM Fallback · Zero Keys
-   Staggered polling · Pauses when tab hidden · Rebase-safe switching
+   TRADER PRO LIVE — Unified Live Price Feed Manager
+   1) Primary: server proxy /api/markets (single atomic JSON, zero CORS flaps)
+   2) Fallback: direct keyless browser CORS endpoints per market
+   3) Anti-flap hysteresis: requires 2 consecutive misses before downgrading
+      an active LIVE/PROXY market to SIM. Starts CONNECTING (never fake SIM).
    ===================================================================== */
 (function (global) {
   const FEED_CONFIGS = {
     BTCUSD: {
       intervalMs: 6000,
       sources: [
-        {
-          name: 'Coinbase Spot',
-          kind: 'live',
-          badge: 'LIVE',
-          url: 'https://api.coinbase.com/v2/prices/BTC-USD/spot',
-          parse: d => ({ price: Number(d?.data?.amount), note: 'BTC-USD Spot' })
-        },
         {
           name: 'OKX Spot',
           kind: 'live',
@@ -24,6 +19,13 @@
             const x = d?.data?.[0];
             return { price: Number(x?.last), bid: Number(x?.bidPx), ask: Number(x?.askPx), note: 'BTC-USDT Spot' };
           }
+        },
+        {
+          name: 'Coinbase Spot',
+          kind: 'live',
+          badge: 'LIVE',
+          url: 'https://api.coinbase.com/v2/prices/BTC-USD/spot',
+          parse: d => ({ price: Number(d?.data?.amount), note: 'BTC-USD Spot' })
         },
         {
           name: 'CoinGecko',
@@ -151,17 +153,22 @@
     }
   };
 
-  async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+  async function fetchJsonWithTimeout(url, timeoutMs = 5000, isSameOrigin = false) {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     try {
       const resp = await fetch(url, {
         method: 'GET',
-        mode: 'cors',
+        mode: isSameOrigin ? 'same-origin' : 'cors',
         cache: 'no-store',
+        headers: { Accept: 'application/json' },
         signal: ctrl ? ctrl.signal : undefined
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const ct = (resp.headers && resp.headers.get && resp.headers.get('content-type')) || '';
+      if (isSameOrigin && ct && !ct.includes('json')) {
+        throw new Error(`Expected JSON, got ${ct}`);
+      }
       return await resp.json();
     } finally {
       if (timer) clearTimeout(timer);
@@ -171,10 +178,14 @@
   class LiveFeedManager {
     constructor(engine) {
       this.engine = engine;
+      this.proxyTimer = null;
       this.timers = new Map();
       this.running = false;
-      this.forceBlocked = false; // allows user/QA to verify SIM fallback safely
+      this.forceBlocked = false;
       this.backoff = new Map();
+      this.failStreak = new Map();
+      this.proxyAvailable = null; // null = unknown, true/false after probe
+      this.proxyIntervalMs = 7000;
       this.visBound = () => this.handleVisibility();
     }
 
@@ -189,18 +200,22 @@
 
     stop() {
       this.running = false;
-      this.timers.forEach(id => clearTimeout(id));
-      this.timers.clear();
+      this.clearTimers();
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', this.visBound);
       }
     }
 
+    clearTimers() {
+      if (this.proxyTimer) { clearTimeout(this.proxyTimer); this.proxyTimer = null; }
+      this.timers.forEach(id => clearTimeout(id));
+      this.timers.clear();
+    }
+
     handleVisibility() {
       if (!this.running) return;
       if (document.hidden) {
-        this.timers.forEach(id => clearTimeout(id));
-        this.timers.clear();
+        this.clearTimers();
       } else {
         this.scheduleAll();
       }
@@ -209,46 +224,134 @@
     setForceFallback(flag) {
       this.forceBlocked = Boolean(flag);
       if (this.forceBlocked) {
+        this.clearTimers();
         Object.keys(FEED_CONFIGS).forEach(sym => {
+          this.failStreak.set(sym, 99);
           this.engine.setMarketFeedFallback(sym, 'Simulated fallback test enabled');
         });
       } else {
+        this.failStreak.clear();
         this.refreshNow();
       }
     }
 
     scheduleAll() {
-      this.timers.forEach(id => clearTimeout(id));
-      this.timers.clear();
+      this.clearTimers();
       if (!this.engine.state.settings.livePricesEnabled) {
         Object.keys(FEED_CONFIGS).forEach(sym => {
           this.engine.setMarketFeedFallback(sym, 'Live prices disabled in Settings');
         });
         return;
       }
-      const syms = Object.keys(FEED_CONFIGS);
-      syms.forEach((sym, i) => {
-        // Stagger initial requests by 550ms to stay polite on public endpoints
-        const delay = 250 + i * 550;
-        const tid = setTimeout(() => this.pollMarket(sym), delay);
-        this.timers.set(sym, tid);
-      });
+      if (this.forceBlocked) {
+        Object.keys(FEED_CONFIGS).forEach(sym => {
+          this.engine.setMarketFeedFallback(sym, 'Fallback test mode active');
+        });
+        return;
+      }
+      // On http(s) origins, prefer atomic server proxy /api/markets first!
+      const isHttp = typeof location !== 'undefined' && /^https?:$/.test(location.protocol);
+      if (isHttp && this.proxyAvailable !== false) {
+        this.pollServerProxy();
+      } else {
+        this.scheduleDirectAll();
+      }
     }
 
     refreshNow() {
       if (!this.engine.state.settings.livePricesEnabled) return;
       this.backoff.clear();
+      this.failStreak.clear();
+      this.proxyAvailable = null;
       this.scheduleAll();
     }
 
-    async pollMarket(sym) {
-      if (!this.running) return;
-      if (!this.engine.state.settings.livePricesEnabled) {
-        this.engine.setMarketFeedFallback(sym, 'Live prices disabled');
-        return;
+    applyQuoteSuccess(sym, quote) {
+      this.failStreak.delete(sym);
+      this.backoff.delete(sym);
+      this.engine.applyLiveQuote(sym, quote);
+    }
+
+    recordMarketFailure(sym, errMsg) {
+      const prev = this.failStreak.get(sym) || 0;
+      const next = prev + 1;
+      this.failStreak.set(sym, next);
+      const m = this.engine.getMarket(sym);
+      const wasLive = m.feed && (m.feed.status === 'live' || m.feed.status === 'proxy');
+      // Anti-flapping hysteresis: hold last valid live/proxy price through 1 transient error;
+      // drop honestly to SIM only after 2 consecutive misses (or on initial connect failure).
+      if (!wasLive || next >= 2) {
+        this.engine.setMarketFeedFallback(sym, errMsg);
       }
+    }
+
+    async pollServerProxy() {
+      if (!this.running || !this.engine.state.settings.livePricesEnabled || this.forceBlocked) return;
       if (typeof document !== 'undefined' && document.hidden) return;
 
+      let missingSyms = [];
+      let proxyOk = false;
+      try {
+        const data = await fetchJsonWithTimeout('/api/markets', 6000, true);
+        if (data && data.markets && typeof data.markets === 'object') {
+          proxyOk = true;
+          this.proxyAvailable = true;
+          Object.keys(FEED_CONFIGS).forEach(sym => {
+            const q = data.markets[sym];
+            if (q && Number.isFinite(Number(q.price)) && Number(q.price) > 0) {
+              this.applyQuoteSuccess(sym, {
+                price: Number(q.price),
+                bid: Number.isFinite(Number(q.bid)) && Number(q.bid) > 0 ? Number(q.bid) : null,
+                ask: Number.isFinite(Number(q.ask)) && Number(q.ask) > 0 ? Number(q.ask) : null,
+                source: q.source || '/api/markets',
+                kind: q.kind || 'live',
+                badge: q.badge || (q.kind === 'proxy' ? 'PROXY' : 'LIVE'),
+                detail: q.detail || q.source || 'Server proxy',
+                apiTime: q.apiTime || q.fetchedAt || data.generatedAt || null,
+                url: '/api/markets',
+                intervalSec: Math.round(this.proxyIntervalMs / 1000)
+              });
+            } else {
+              missingSyms.push(sym);
+            }
+          });
+        }
+      } catch (e) {
+        this.proxyAvailable = false;
+      }
+
+      if (!proxyOk) {
+        // Fallback smoothly to direct browser CORS polling (e.g. local static server / file artifact)
+        this.scheduleDirectAll();
+        return;
+      }
+
+      // Fill any single missing market via direct browser CORS fallback
+      if (missingSyms.length) {
+        missingSyms.forEach((sym, i) => {
+          setTimeout(() => this.pollDirectMarket(sym, true), 150 + i * 250);
+        });
+      }
+
+      if (this.running && this.engine.state.settings.livePricesEnabled && !this.forceBlocked) {
+        this.proxyTimer = setTimeout(() => this.pollServerProxy(), this.proxyIntervalMs);
+      }
+    }
+
+    scheduleDirectAll() {
+      this.timers.forEach(id => clearTimeout(id));
+      this.timers.clear();
+      const syms = Object.keys(FEED_CONFIGS);
+      syms.forEach((sym, i) => {
+        const delay = 150 + i * 350;
+        const tid = setTimeout(() => this.pollDirectMarket(sym, false), delay);
+        this.timers.set(sym, tid);
+      });
+    }
+
+    async pollDirectMarket(sym, oneShot = false) {
+      if (!this.running || !this.engine.state.settings.livePricesEnabled) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
       const cfg = FEED_CONFIGS[sym];
       if (!cfg) return;
 
@@ -260,10 +363,10 @@
       } else {
         for (const src of cfg.sources) {
           try {
-            const json = await fetchJsonWithTimeout(src.url, 5500);
+            const json = await fetchJsonWithTimeout(src.url, 5500, false);
             const parsed = src.parse(json);
             if (parsed && Number.isFinite(parsed.price) && parsed.price > 0) {
-              this.engine.applyLiveQuote(sym, {
+              this.applyQuoteSuccess(sym, {
                 price: parsed.price,
                 bid: Number.isFinite(parsed.bid) && parsed.bid > 0 ? parsed.bid : null,
                 ask: Number.isFinite(parsed.ask) && parsed.ask > 0 ? parsed.ask : null,
@@ -275,7 +378,6 @@
                 url: src.url,
                 intervalSec: Math.round(cfg.intervalMs / 1000)
               });
-              this.backoff.delete(sym);
               success = true;
               break;
             }
@@ -287,15 +389,15 @@
       }
 
       if (!success) {
-        this.engine.setMarketFeedFallback(sym, lastErr);
+        this.recordMarketFailure(sym, lastErr);
         const tries = (this.backoff.get(sym) || 0) + 1;
         this.backoff.set(sym, Math.min(tries, 4));
       }
 
-      if (this.running && this.engine.state.settings.livePricesEnabled) {
+      if (!oneShot && this.running && this.engine.state.settings.livePricesEnabled && !this.forceBlocked) {
         const failTries = this.backoff.get(sym) || 0;
         const nextMs = success ? cfg.intervalMs : Math.min(60000, cfg.intervalMs * (1 + failTries));
-        const tid = setTimeout(() => this.pollMarket(sym), nextMs);
+        const tid = setTimeout(() => this.pollDirectMarket(sym, false), nextMs);
         this.timers.set(sym, tid);
       }
     }

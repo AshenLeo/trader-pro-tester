@@ -132,11 +132,11 @@
           liveAsk: null,
           slTpGuardUntil: 0,
           feed: {
-            status: 'sim',
-            kind: 'sim',
-            badge: 'SIM',
-            source: 'Simulated',
-            detail: 'Ref Dec 28, 2026',
+            status: 'connecting',
+            kind: 'connecting',
+            badge: 'CONNECTING',
+            source: 'Connecting…',
+            detail: 'Fetching live quote',
             updatedAt: null,
             apiTime: null,
             lastError: null,
@@ -213,6 +213,16 @@
             if (Number.isFinite(pm.high24h)) fresh.markets[sym].high24h = pm.high24h;
             if (Number.isFinite(pm.low24h)) fresh.markets[sym].low24h = pm.low24h;
             fresh.markets[sym].favorite = Boolean(pm.favorite);
+          }
+          if (!fresh.settings.livePricesEnabled) {
+            fresh.markets[sym].feed = {
+              ...fresh.markets[sym].feed,
+              status: 'sim',
+              kind: 'sim',
+              badge: 'SIM',
+              source: 'Simulated',
+              detail: 'Live prices off'
+            };
           }
         });
         return fresh;
@@ -402,8 +412,9 @@
       const list = this.getMarketList();
       const liveCount = list.filter(m => m.feed.status === 'live').length;
       const proxyCount = list.filter(m => m.feed.status === 'proxy').length;
-      const simCount = list.length - liveCount - proxyCount;
-      return { liveCount, proxyCount, simCount, total: list.length };
+      const connectingCount = list.filter(m => m.feed.status === 'connecting').length;
+      const simCount = list.length - liveCount - proxyCount - connectingCount;
+      return { liveCount, proxyCount, connectingCount, simCount, total: list.length };
     }
 
     getMarketList() {
@@ -622,8 +633,8 @@
 
       Object.values(this.state.markets).forEach(m => {
         const spec = m.spec;
-        // Skip simulated micro-drift when a healthy LIVE or PROXY quote is active!
-        if (this.isMarketLive(spec.id)) {
+        // Skip simulated micro-drift while connecting OR when a healthy LIVE/PROXY quote is active!
+        if (m.feed?.status === 'connecting' || this.isMarketLive(spec.id)) {
           return;
         }
         m.prevPrice = m.price;

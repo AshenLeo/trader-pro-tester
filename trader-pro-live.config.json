@@ -940,8 +940,11 @@
       "shineSweep": {
         "duration": "5.6s",
         "easing": "ease-in-out",
+        "animation": "cssSheenSweep",
         "property": "transform, opacity",
-        "mask": "silhouette + ring clipPath",
+        "mask": "CSS circular overflow:hidden contain:paint pointer-events:none",
+        "peakOpacity": 0.30,
+        "widthPct": 28,
         "activeIn": [
           "header",
           "hero"

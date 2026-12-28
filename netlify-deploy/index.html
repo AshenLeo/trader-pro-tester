@@ -2667,6 +2667,18 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .pnl-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-chart-canvas { height: 270px; }
 }
+@media (max-width: 560px) {
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .brand-btn { gap: 7px; }
+  .brand-logo { width: 32px; height: 32px; }
+  .bull-mini-wrap, .bull-mini-svg { width: 32px !important; height: 32px !important; }
+  .brand-title { font-size: 12.5px; letter-spacing: 0.04em; }
+  .brand-subtitle { font-size: 10px; }
+  .topbar-right { gap: 5px; }
+  .sim-speed { display: none; }
+  .sim-btn { padding: 4px 8px; font-size: 10.5px; }
+  .icon-btn { width: 32px; height: 32px; }
+}
 
 
 
@@ -2685,13 +2697,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           <span class="brand-logo" id="headerBullLogo"></span>
           <span class="brand-text">
             <span class="brand-title">TRADER <span class="gold-text">PRO LIVE</span></span>
-            <span class="brand-subtitle" id="headerFeedSummary">Checking live feeds…</span>
+            <span class="brand-subtitle" id="headerFeedSummary">Connecting…</span>
           </span>
         </button>
-        <span class="live-brand-pill" id="headerLivePill" title="Live public market quotes with automatic SIM fallback">
-          <span class="live-brand-dot"></span>
-          LIVE
-        </span>
       </div>
 
       <div class="topbar-center" id="topbarMetrics" aria-label="Account Balance, Equity, and Floating PnL"></div>
@@ -6970,9 +6978,18 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
   function feedAgo(m) {
     const f = m.feed;
-    if (!f || !f.updatedAt || f.status === 'sim') return 'Simulated';
+    if (!f || !f.updatedAt || f.status === 'sim') return 'SIM';
     const sec = Math.max(0, Math.round((Date.now() - f.updatedAt) / 1000));
     return sec < 60 ? `${sec}s ago` : `${Math.floor(sec / 60)}m ${sec % 60}s ago`;
+  }
+
+  function formatFeedSummary() {
+    const { text: feedText } = formatFeedSummary();
+    const parts = [];
+    if (fs.liveCount) parts.push(`${fs.liveCount} LIVE`);
+    if (fs.proxyCount) parts.push(`${fs.proxyCount} PROXY`);
+    if (fs.simCount) parts.push(`${fs.simCount} SIM`);
+    return { fs, text: parts.join(' · ') || '7 SIM' };
   }
 
   const ui = {
@@ -7138,24 +7155,15 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     ab.textContent = triggeredAlerts;
     ab.classList.toggle('hidden', triggeredAlerts === 0);
 
-    const fs = engine.getFeedSummary();
-    const feedParts = [];
-    if (fs.liveCount) feedParts.push(`${fs.liveCount} LIVE`);
-    if (fs.proxyCount) feedParts.push(`${fs.proxyCount} PROXY`);
-    if (fs.simCount) feedParts.push(`${fs.simCount} SIM`);
+    const { fs, text: feedText } = formatFeedSummary();
     const feedSummaryEl = $('#headerFeedSummary');
-    if (feedSummaryEl) feedSummaryEl.textContent = feedParts.join(' · ') || '7 Markets';
-
-    const livePill = $('#headerLivePill');
-    if (livePill) {
-      const hasLive = fs.liveCount + fs.proxyCount > 0;
-      livePill.classList.toggle('sim-mode', !hasLive);
-      livePill.innerHTML = `<span class="live-brand-dot"></span>${hasLive ? 'LIVE' : 'SIM'}`;
-    }
+    if (feedSummaryEl) feedSummaryEl.textContent = feedText;
+    const heroMetaEl = $('#homeHeroFeedMeta');
+    if (heroMetaEl) heroMetaEl.textContent = `H4 CONFLUENCE · ${feedText}`;
 
     const running = engine.state.settings.simRunning;
     $('#simStatusDot').classList.toggle('running', running);
-    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (running ? 'SIM' : 'PAUSED');
+    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (running ? 'SIM' : 'OFF');
     $('#simSpeedSelect').value = String(engine.state.settings.simSpeed || 1);
 
     $('#tickerStrip').innerHTML = engine.getMarketList().map(m => {
@@ -7201,11 +7209,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             <div class="ms-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${S.formatPrice(m.price, m.spec.decimals)}</div>
             <div class="ms-row">
               <span class="${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chg.toFixed(2)}%</span>
-              <span class="muted-text">${m.feed?.source ? m.feed.source.split(' ')[0] : 'SIM'}</span>
+              <span class="${strat.h4Bias === 'BULLISH' ? 'bull-text' : strat.h4Bias === 'BEARISH' ? 'bear-text' : 'wait-text'}" style="font-weight:700">${strat.h4Bias.slice(0, 4)}</span>
             </div>
             <div class="ms-spark">${C.renderSparklineSVG(m.sparkline, up, 118, 24)}</div>
             <div class="ms-foot">
-              <span class="${strat.h4Bias === 'BULLISH' ? 'bull-text' : strat.h4Bias === 'BEARISH' ? 'bear-text' : 'wait-text'}" style="font-weight:800">${strat.h4Bias.slice(0, 4)}</span>
+              <span class="muted-text">${strat.signalState === 'STRONG READY' ? 'READY+' : strat.signalState}</span>
               <span class="mono gold-text" style="font-weight:800">${strat.score}/100</span>
             </div>
           </button>`;
@@ -7264,10 +7272,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       <section class="pnl-hero ${biasClass}" aria-label="Account Equity and PnL Overview">
         <div class="pnl-hero-left">
           <div class="pnl-hero-brandline">
-            <div>
-              <p class="pnl-hero-kicker">H4-First Trading Cockpit · ${fs.liveCount} LIVE · ${fs.proxyCount} PROXY${fs.simCount ? ` · ${fs.simCount} SIM` : ''}</p>
-              <h1 class="pnl-hero-title">Trader <span class="gold-text">Pro Live</span></h1>
-            </div>
+            <p class="pnl-hero-kicker" id="homeHeroFeedMeta">H4 CONFLUENCE · ${feedText}</p>
             ${signalBadge(activeStrat.signalState)}
           </div>
 
@@ -7299,9 +7304,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
               <span class="session-pill ${sess.ny ? 'open' : ''}"><span class="session-dot"></span>NY</span>
             </div>
             <div class="pnl-quick-btns">
-              <button class="btn btn-gold btn-sm" id="heroTradeBtn">Open Ticket</button>
+              <button class="btn btn-gold btn-sm" id="heroTradeBtn">Trade</button>
               <button class="btn btn-ghost btn-sm" id="heroToolsBtn">46 Tools</button>
-              <button class="btn btn-ghost btn-sm" id="heroRiskBtn">Risk 70–80</button>
+              <button class="btn btn-ghost btn-sm" id="heroRiskBtn">Risk Calc</button>
               <button class="btn btn-ghost btn-sm" id="heroJournalBtn">Journal</button>
             </div>
           </div>
@@ -7309,7 +7314,6 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
         <div class="pnl-hero-right">
           ${window.TPTBull.getHeroBullSVG(activeStrat.h4Bias)}
-          <div class="hero-emblem-caption">${spec.id} · ${activeStrat.h4Bias}</div>
         </div>
       </section>
 
@@ -7328,11 +7332,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
                 <span id="homeFeedBadge">${feedBadge(m)}</span>
                 ${biasBadge(activeStrat.h4Bias)}
               </div>
-              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">Source: ${m.feed?.source || 'SIM'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)} · Spread ${(ba.spread / spec.pipSize).toFixed(1)} ${spec.pipLabel}s</div>
+              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spd ${(ba.spread / spec.pipSize).toFixed(1)}</div>
             </div>
             <div style="text-align:right">
               <div id="homeLiveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:22px;font-weight:850;line-height:1.1">${S.formatPrice(m.price, spec.decimals)}</div>
-              <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:11.5px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}% today</div>
+              <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:11.5px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</div>
             </div>
           </div>
 
@@ -7353,11 +7357,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           <div class="chart-stage"><canvas id="homeChartCanvas" class="chart-canvas home-chart-canvas"></canvas></div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px">
-            <div class="mono sec-text" style="font-size:11.5px">Bid <strong>${S.formatPrice(ba.bid, spec.decimals)}</strong> · Ask <strong>${S.formatPrice(ba.ask, spec.decimals)}</strong> · H4 ATR <strong class="gold-text">${S.formatPrice(spec.atrH4, spec.decimals)}</strong></div>
+            <div class="mono sec-text" style="font-size:11.5px">H4 ATR <strong class="gold-text">${S.formatPrice(spec.atrH4, spec.decimals)}</strong></div>
             <div class="home-chart-actions">
-              <button class="btn btn-buy btn-sm" id="homeQuickBuy">BUY ${spec.id}</button>
-              <button class="btn btn-sell btn-sm" id="homeQuickSell">SELL ${spec.id}</button>
-              <button class="btn btn-ghost btn-sm" id="homeOpenFullTrade">Full Chart &amp; Ticket →</button>
+              <button class="btn btn-buy btn-sm" id="homeQuickBuy">BUY</button>
+              <button class="btn btn-sell btn-sm" id="homeQuickSell">SELL</button>
+              <button class="btn btn-ghost btn-sm" id="homeOpenFullTrade">Full Ticket →</button>
             </div>
           </div>
         </div>
@@ -7366,9 +7370,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           <div class="card gold-edge" style="padding:14px 16px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
               <div>
-                <div style="font-size:10.5px;font-weight:800;letter-spacing:0.1em;color:var(--gold-200);text-transform:uppercase">H4 Confluence Engine</div>
+                <div style="font-size:10.5px;font-weight:800;letter-spacing:0.1em;color:var(--gold-200);text-transform:uppercase">H4 Confluence</div>
                 <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${biasBadge(activeStrat.h4Bias)} ${signalBadge(activeStrat.signalState)}</div>
-                <div class="muted-text" style="font-size:11px;margin-top:5px">${activeStrat.passCount}/10 checks pass · Risk ${activeStrat.riskAED} AED</div>
+                <div class="muted-text" style="font-size:11px;margin-top:5px">${activeStrat.passCount}/10 · Risk ${activeStrat.riskAED} AED</div>
               </div>
               <div class="score-ring" style="--pct:${activeStrat.score}"><span>${activeStrat.score}</span></div>
             </div>
@@ -7377,10 +7381,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           ${[activeStrat.planA, activeStrat.planB].map(p => `
             <div class="home-plan-card ${p.name === 'Plan A' ? 'plan-a' : ''}">
               <div class="plan-head" style="margin-bottom:0">
-                <div>
-                  <div class="plan-title" style="font-size:14px">${p.name} — <span class="${p.side === 'BUY' ? 'bull-text' : 'bear-text'}">${p.side}</span></div>
-                  <div class="muted-text" style="font-size:10.5px">${p.subtitle}</div>
-                </div>
+                <div class="plan-title" style="font-size:14px">${p.name} · <span class="${p.side === 'BUY' ? 'bull-text' : 'bear-text'}">${p.side}</span></div>
                 <span class="badge badge-gold">${p.confidence}</span>
               </div>
               <div class="plan-kv" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
@@ -7389,7 +7390,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
                 <div class="plan-kv-item"><span class="plan-kv-label">TP1 (1:${p.rr1.toFixed(1)})</span><span class="plan-kv-val bull-text" style="font-size:11.5px">${S.formatPrice(p.tp1, spec.decimals)}</span></div>
                 <div class="plan-kv-item"><span class="plan-kv-label">TP2 (1:${p.rr2.toFixed(1)})</span><span class="plan-kv-val bull-text" style="font-size:11.5px">${S.formatPrice(p.tp2, spec.decimals)}</span></div>
               </div>
-              <button class="btn btn-sm ${p.name === 'Plan A' ? 'btn-gold' : 'btn-ghost'} btn-block" data-home-plan="${p.name}">Apply ${p.name} to Ticket →</button>
+              <button class="btn btn-sm ${p.name === 'Plan A' ? 'btn-gold' : 'btn-ghost'} btn-block" data-home-plan="${p.name}">Apply ${p.name} →</button>
             </div>
           `).join('')}
         </div>
@@ -7416,7 +7417,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Equity Curve (AED)</h2><p class="card-subtitle">Best ${st.bestTrade ? S.formatAED(st.bestTrade.pnlAED, true) : '—'} · Worst ${st.worstTrade ? S.formatAED(st.worstTrade.pnlAED, true) : '—'} · PF ${st.profitFactor.toFixed(2)}</p></div>
+            <div><h2 class="card-title">Equity Curve</h2><p class="card-subtitle">PF ${st.profitFactor.toFixed(2)}</p></div>
             <div class="subtabs">
               ${['day', 'week', 'all'].map(r => `<button class="subtab ${ui.equityRange === r ? 'active' : ''}" data-eq-range="${r}">${r.toUpperCase()}</button>`).join('')}
             </div>
@@ -7428,7 +7429,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       <!-- 5. EXPOSURE + RECENT TRADES & MACRO SCHEDULE -->
       <section class="grid-2">
         <div class="card">
-          <div class="card-header" style="margin-bottom:10px"><h2 class="card-title">Allocation by Market</h2><button class="btn btn-sm btn-ghost" id="dashSeeMarkets">All 7 Markets →</button></div>
+          <div class="card-header" style="margin-bottom:10px"><h2 class="card-title">Exposure</h2><button class="btn btn-sm btn-ghost" id="dashSeeMarkets">Markets →</button></div>
           <div class="alloc-list">
             ${st.allocation.length ? st.allocation.map(a => `
               <div class="alloc-row">
@@ -7440,19 +7441,13 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">Recent Closed Trades &amp; Calendar</h2><span class="badge badge-gold">H4</span></div>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+          <div class="card-header"><h2 class="card-title">Recent Trades</h2><button class="btn btn-sm btn-ghost" id="dashGoJournal">Journal →</button></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
             ${recentTrades.length ? recentTrades.map(t => `<div class="feed-item" style="justify-content:space-between;align-items:center">
               <div><strong>${t.symbol}</strong> <span class="badge ${t.side === 'BUY' ? 'badge-bull' : 'badge-bear'}" style="font-size:9.5px">${t.side}</span> <span class="muted-text">${t.plan}</span></div>
               <div class="mono ${t.pnlAED >= 0 ? 'bull-text' : 'bear-text'}"><strong>${S.formatAED(t.pnlAED, true)}</strong></div>
             </div>`).join('') : '<div class="muted-text">No closed trades yet.</div>'}
           </div>
-          <div class="divider"></div>
-          <div style="font-size:11px;font-weight:700;color:var(--gold-200);margin-bottom:5px;letter-spacing:0.05em;text-transform:uppercase">Upcoming Macro Events (Schedule Placeholder)</div>
-          ${window.TPTData.SIMULATED_NEWS.slice(0, 3).map(n => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-bottom:1px solid var(--border-subtle)">
-            <span class="sec-text"><span class="mono muted-text">${n.time}</span> · ${n.event}</span>
-            <span class="badge ${n.impact === 'High' ? 'badge-notrade' : 'badge-wait'}" style="font-size:9.5px">${n.impact}</span>
-          </div>`).join('')}
         </div>
       </section>
     `;
@@ -7478,6 +7473,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     $('#heroJournalBtn').onclick = () => switchView('journal');
     $('#dashSeeMarkets').onclick = () => switchView('markets');
     $('#dashGoTrade').onclick = () => switchView('trade');
+    if ($('#dashGoJournal')) $('#dashGoJournal').onclick = () => switchView('journal');
     $('#homeOpenFullTrade').onclick = () => switchView('trade');
 
     $('#homeQuickBuy').onclick = () => { prefillTicketFromPlan('Plan A'); ui.ticket.side = 'BUY'; switchView('trade'); };
@@ -7531,15 +7527,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     else if (ui.marketSort === 'vol') list.sort((a, b) => b.m.spec.volatility - a.m.spec.volatility);
     else list.sort((a, b) => a.m.spec.name.localeCompare(b.m.spec.name));
 
-    const fs = engine.getFeedSummary();
+    const { text: feedText } = formatFeedSummary();
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Markets <span class="gold-text">(7 Markets)</span></h1><p class="section-desc">Free no-key live/proxy quotes with automatic per-market SIM fallback. Tap any market to open H4 chart &amp; order ticket.</p></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <span class="badge badge-live">${fs.liveCount} LIVE</span>
-          <span class="badge badge-proxy">${fs.proxyCount} PROXY</span>
-          <span class="badge badge-sim">${fs.simCount} SIM</span>
-        </div>
+        <h1 class="section-title">Markets <span class="gold-text">(7)</span></h1>
+        <span class="mono muted-text" style="font-size:12px">${feedText}</span>
       </div>
 
       <div class="toolbar-row">
@@ -7563,21 +7555,13 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       <div class="markets-grid">
         ${list.length ? list.map(({ m, ba, chgPct, chgPts, strat }) => {
           const up = chgPct >= 0;
-          const f = m.feed || {};
-          const sourceText = f.status === 'sim'
-            ? `SIM Fallback${f.lastError ? ` · ${f.lastError.slice(0, 34)}` : ''}`
-            : `${f.source || 'Live'}${f.apiTime ? ` (${f.apiTime.slice(0, 10)})` : ''}`;
           return `<div class="market-card ${m.spec.id === ui.selectedSymbol ? 'selected' : ''}" data-open-mkt="${m.spec.id}">
             <div class="mc-top">
               <div class="mc-id">
                 <div class="mc-icon">${m.spec.shortCode}</div>
-                <div><div class="mc-name">${m.spec.name} ${feedBadge(m)}</div><div class="mc-sym">${m.spec.id} · ${strat.volTag} · ${strat.sessionTag}</div></div>
+                <div><div class="mc-name">${m.spec.name} ${feedBadge(m)}</div><div class="mc-sym">${m.spec.id}</div></div>
               </div>
               <button class="star-btn ${m.favorite ? 'active' : ''}" data-fav-mkt="${m.spec.id}" aria-label="Toggle favorite">${m.favorite ? '★' : '☆'}</button>
-            </div>
-            <div class="feed-meta-line" title="${f.detail || f.source || 'Simulated'}">
-              <span>${sourceText}</span>
-              <span>${feedAgo(m)}</span>
             </div>
             <div class="mc-mid">
               <div>
@@ -7671,12 +7655,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
                   <span id="tradeFeedBadge">${feedBadge(m)}</span>
                   ${biasBadge(strat.h4Bias)} ${signalBadge(strat.signalState)}
                 </div>
-                <div id="tradeFeedMeta" class="mono muted-text" style="font-size:11.5px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spread ${(ba.spread / spec.pipSize).toFixed(1)} ${spec.pipLabel}s · H4 ATR ${S.formatPrice(spec.atrH4, spec.decimals)}</div>
-                <div id="tradeSourceLine" class="mono" style="font-size:10.5px;color:var(--gold-200);margin-top:2px">Source: ${m.feed?.source || 'Simulated'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)}</div>
+                <div id="tradeFeedMeta" class="mono muted-text" style="font-size:11.5px;margin-top:3px">Bid ${S.formatPrice(ba.bid, spec.decimals)} · Ask ${S.formatPrice(ba.ask, spec.decimals)} · Spd ${(ba.spread / spec.pipSize).toFixed(1)} · ATR ${S.formatPrice(spec.atrH4, spec.decimals)}</div>
               </div>
               <div style="text-align:right">
                 <div id="liveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:24px;font-weight:850">${S.formatPrice(m.price, spec.decimals)}</div>
-                <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:12px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}% today</div>
+                <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:12px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</div>
               </div>
             </div>
 
@@ -7701,8 +7684,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           <!-- Live Indicators Panel -->
           <div class="card">
             <div class="card-header" style="margin-bottom:10px">
-              <h2 class="card-title">Live Indicators (${ui.timeframe})</h2>
-              <span class="badge badge-info">Active Candle Series</span>
+              <h2 class="card-title">Indicators (${ui.timeframe})</h2>
             </div>
             ${ind ? `<div class="indicators-grid">
               <div class="ind-box"><div class="ind-label">RSI (14)</div><div class="ind-val ${ind.rsi > 60 ? 'bull-text' : ind.rsi < 40 ? 'bear-text' : 'gold-text'}">${ind.rsi.toFixed(1)}</div><div class="ind-sub">${ind.rsi > 70 ? 'Overbought' : ind.rsi < 30 ? 'Oversold' : 'Healthy zone'}</div></div>
@@ -7719,11 +7701,10 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           <div class="card gold-edge">
             <div class="h4-banner" style="margin-bottom:14px">
               <div>
-                <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;color:var(--gold-200);text-transform:uppercase">Step 1 · H4 Timeframe Bias First</div>
+                <div style="font-size:10.5px;font-weight:800;letter-spacing:0.1em;color:var(--gold-200);text-transform:uppercase">H4 Bias</div>
                 <div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap">
-                  ${biasBadge(strat.h4Bias)} <strong class="mono">${strat.biasRule}</strong> ${signalBadge(strat.signalState)}
+                  ${biasBadge(strat.h4Bias)} ${signalBadge(strat.signalState)}
                 </div>
-                <div class="sec-text" style="font-size:12px;margin-top:5px">${strat.waitFor}</div>
               </div>
               <div class="score-gauge">
                 <div class="score-ring" style="--pct:${strat.score}"><span>${strat.score}</span></div>
@@ -7731,7 +7712,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
               </div>
             </div>
 
-            <div class="explain-box" style="margin-bottom:14px">${strat.plainEnglish}</div>
+
 
             <!-- Plan A & Plan B -->
             <div class="plans-grid" style="margin-bottom:14px">
@@ -7758,7 +7739,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
             <!-- 10-Factor Weighted Confluence Checklist -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
-              <strong style="font-size:13px">Step 3 · 10-Factor Confluence Checklist (tap to test override)</strong>
+              <strong style="font-size:13px">Confluence Checklist (10)</strong>
               <button class="btn btn-sm btn-ghost" id="resetConfBtn">Reset Auto</button>
             </div>
             <div class="checklist-grid">
@@ -7774,8 +7755,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         <div class="trade-right-col">
           <div class="card gold-edge">
             <div class="card-header" style="margin-bottom:10px">
-              <div><h2 class="card-title">Manual Order Ticket</h2><p class="card-subtitle">${spec.id} · Manual confirm required</p></div>
-              <span class="badge badge-gold">LIVE</span>
+              <h2 class="card-title">Order Ticket · ${spec.id}</h2>
             </div>
 
             <div class="subtabs" style="width:100%;margin-bottom:10px">
@@ -8093,7 +8073,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Trading Tools <span class="gold-text">(${all.length} Working)</span></h1><p class="section-desc">Calculators, market tools, H4 strategy helpers, journal stats &amp; utilities — zero dead placeholders.</p></div>
+        <h1 class="section-title">Tools <span class="gold-text">(${all.length})</span></h1>
         <div style="display:flex;gap:6px">
           <button class="btn btn-sm ${ui.toolFavOnly ? 'btn-gold' : 'btn-ghost'}" id="toolFavFilter">★ Favorites (${engine.state.toolFavorites.length})</button>
           <button class="btn btn-sm ${ui.toolLayout === 'grid' ? 'btn-gold' : 'btn-ghost'}" data-tl="grid">Grid</button>
@@ -8171,7 +8151,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Journal &amp; <span class="gold-text">Performance Stats</span></h1><p class="section-desc">All times in Dubai GST · Seeded sample history · All timestamps in Dubai GST.</p></div>
+        <div><h1 class="section-title">Journal</h1><p class="section-desc">Dubai GST</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-sm btn-gold" id="jQuickAdd">+ Quick-Add</button>
           <button class="btn btn-sm btn-ghost" id="jExportCsv">Export CSV</button>
@@ -8274,16 +8254,12 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     const forceFallback = Boolean(feedManager && feedManager.forceBlocked);
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Settings &amp; <span class="gold-text">Live Feeds</span></h1><p class="section-desc">Dark obsidian &amp; gold theme · Zero API keys · Local browser state.</p></div>
-        <span class="badge badge-live">LIVE</span>
+        <h1 class="section-title">Settings</h1>
       </div>
 
       <div class="card gold-edge">
         <div class="card-header" style="margin-bottom:10px">
-          <div>
-            <h2 class="card-title">Free No-Key Live Price Feeds</h2>
-            <p class="card-subtitle">Staggered CORS polling (6–60s) · Pauses when tab hidden · Rebase-safe SL/TP guard · Automatic per-market SIM fallback</p>
-          </div>
+          <h2 class="card-title">Live Feeds</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <span class="badge badge-live">${fs.liveCount} LIVE</span>
             <span class="badge badge-proxy">${fs.proxyCount} PROXY</span>
@@ -8495,7 +8471,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           const badgeEl = $('#tradeFeedBadge');
           if (badgeEl) badgeEl.innerHTML = feedBadge(m);
           const metaEl = $('#tradeFeedMeta');
-          if (metaEl) metaEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spread ${(ba.spread / m.spec.pipSize).toFixed(1)} ${m.spec.pipLabel}s · H4 ATR ${S.formatPrice(m.spec.atrH4, m.spec.decimals)}`;
+          if (metaEl) metaEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)} · ATR ${S.formatPrice(m.spec.atrH4, m.spec.decimals)}`;
           const srcEl = $('#tradeSourceLine');
           if (srcEl) srcEl.textContent = `Source: ${m.feed?.source || 'Simulated'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)}`;
           drawActiveTradeChart();
@@ -8520,7 +8496,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           const badgeEl = $('#homeFeedBadge');
           if (badgeEl) badgeEl.innerHTML = feedBadge(m);
           const srcEl = $('#homeSourceLine');
-          if (srcEl) srcEl.textContent = `Source: ${m.feed?.source || 'SIM'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)} · Spread ${(ba.spread / m.spec.pipSize).toFixed(1)} ${m.spec.pipLabel}s`;
+          if (srcEl) srcEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
           drawActiveHomeChart();
         }
       }, 450);
@@ -8555,7 +8531,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
           }
           const srcEl = $('#homeSourceLine');
-          if (srcEl) srcEl.textContent = `Source: ${m.feed?.source || 'SIM'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)} · Spread ${(ba.spread / m.spec.pipSize).toFixed(1)} ${m.spec.pipLabel}s`;
+          if (srcEl) srcEl.textContent = `Bid ${S.formatPrice(ba.bid, m.spec.decimals)} · Ask ${S.formatPrice(ba.ask, m.spec.decimals)} · Spd ${(ba.spread / m.spec.pipSize).toFixed(1)}`;
           drawActiveHomeChart();
         } else if (ui.view === 'trade') {
           const spotEl = $('#liveSpotPrice');

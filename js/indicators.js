@@ -1,5 +1,5 @@
 /* =====================================================================
-   TRADER PRO TESTER — Live Technical Indicators Engine
+   TRADER PRO LIVE — Live Technical Indicators Engine
    Computed directly from simulated OHLCV candles:
    EMA 20/50, VWAP, RSI(14), MACD(12/26/9), ATR(14), Momentum,
    Structure (HH/HL/LH/LL), and Candle Pattern Detection

@@ -1,5 +1,5 @@
 /* =====================================================================
-   TRADER PRO TESTER — Crisp DPR Canvas Charts
+   TRADER PRO LIVE — Crisp DPR Canvas Charts
    Candlestick & Line toggle, EMA 20/50, VWAP, S/R, Plan A & B shaded,
    Open Positions overlays, Crosshair OHLC, Sparklines, Equity Curve
    ===================================================================== */
@@ -144,7 +144,7 @@
     ctx.font = tfId === 'H4' ? '800 11.5px ui-monospace, monospace' : '700 11px ui-monospace, monospace';
     ctx.fillStyle = tfId === 'H4' ? 'rgba(245,214,123,0.9)' : 'rgba(168,176,190,0.65)';
     ctx.textAlign = 'left';
-    ctx.fillText(`${spec.id} · ${tfId}${tfId === 'H4' ? ' (BIAS TF)' : ''} · ${chartMode.toUpperCase()} · DEMO`, padLeft + 6, padTop + 11);
+    ctx.fillText(`${spec.id} · ${tfId}${tfId === 'H4' ? ' (BIAS TF)' : ''} · ${chartMode.toUpperCase()} · LIVE`, padLeft + 6, padTop + 11);
     ctx.restore();
 
     // S/R Zones
@@ -473,7 +473,7 @@
       ctx.fillStyle = '#6f7785';
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('No closed demo trades yet', width / 2, height / 2);
+      ctx.fillText('No closed trades yet', width / 2, height / 2);
       return;
     }
 

@@ -1,10 +1,10 @@
 /* =====================================================================
-   TRADER PRO TESTER — Expanded Demo Trading Engine
+   MUSE TRADER PRO LIVE — Trading Engine
    Bid/Ask/High/Low, Pending Orders, Partial Close, Close All, Breakeven,
    Trailing Stop, Tool Favourites/Recents, Notes & localStorage Persistence
    ===================================================================== */
 (function (global) {
-  const STORAGE_KEY = 'trader_pro_tester_demo_v3';
+  const STORAGE_KEY = 'muse_trader_pro_live_v4';
   const memFallback = new Map();
   const safeGet = k => { try { return global.localStorage.getItem(k); } catch { return memFallback.get(k) || null; } };
   const safeSet = (k, v) => { try { global.localStorage.setItem(k, v); } catch { memFallback.set(k, v); } };
@@ -106,7 +106,7 @@
       this.state = this.loadState();
       this.initSparklines();
       if (!this.state.signalFeed.length) {
-        this.pushFeed('INFO', 'SYSTEM', 'Trader Pro Tester ready in DEMO mode (simulated data only).');
+        this.pushFeed('INFO', 'SYSTEM', 'Muse Trader Pro Live ready · live/proxy feeds active.');
       }
     }
 
@@ -151,7 +151,7 @@
         ...t,
         confluenceScore: t.confluenceScore || (idx % 2 === 0 ? 84 : 74),
         h4Bias: t.h4Bias || (t.side === 'BUY' ? 'BULLISH' : 'BEARISH'),
-        tags: t.tags || [t.plan, 'H4-Aligned', 'DEMO'],
+        tags: t.tags || [t.plan, 'H4-Aligned', 'H4'],
         snapshotLabel: `${t.symbol} · ${t.timeframe || 'H4'} · ${t.plan}`
       }));
       const realizedAED = history.reduce((sum, t) => sum + t.pnlAED, 0);
@@ -180,7 +180,7 @@
         checklistProgress: {},
         toolFavorites: ['pos-size', 'rr-calc', 'h4-countdown', 'chk-confluence'],
         recentTools: ['pos-size', 'risk-aed'],
-        scratchNotes: 'DEMO TEST NOTE:\n- Seeded from Dec 28, 2026 public reference levels.\n- Always confirm H4 bias first.\n- Keep risk strictly 70–80 AED.',
+        scratchNotes: 'MUSE TRADER PRO LIVE NOTES:\n- Always confirm H4 bias first.\n- Keep risk strictly 70–80 AED.\n- Wait for Plan A/B confirmation.',
         signalFeed: [],
         orderSeq: 205
       };
@@ -692,7 +692,7 @@
         });
       }
 
-      // Pending demo limit order fills
+      // Pending limit order fills
       const filled = [];
       this.state.pendingOrders.forEach(ord => {
         const m = this.getMarket(ord.symbol);
@@ -710,7 +710,7 @@
           tp: ord.tp,
           plan: ord.plan,
           timeframe: ord.timeframe,
-          notes: `Filled DEMO limit @ ${ord.limitPrice}`
+          notes: `Filled limit @ ${ord.limitPrice}`
         });
         events.push({ kind: 'limit_filled', pos });
       });
@@ -769,10 +769,10 @@
         confluenceScore,
         h4Bias,
         openTime: Date.now(),
-        notes: notes || `${plan} demo execution`
+        notes: notes || `${plan} execution`
       };
       this.state.openPositions.unshift(pos);
-      this.pushFeed('TRADE', symbol, `DEMO ${side} ${pos.lots} ${symbol} @ ${global.TPTStrategy.formatPrice(fillPrice, spec.decimals)} (${plan})`);
+      this.pushFeed('TRADE', symbol, `${side} ${pos.lots} ${symbol} @ ${global.TPTStrategy.formatPrice(fillPrice, spec.decimals)} (${plan})`);
       this.saveState();
       this.emit({ type: 'positions' });
       return pos;
@@ -791,7 +791,7 @@
         createdAt: Date.now()
       };
       this.state.pendingOrders.unshift(ord);
-      this.pushFeed('LIMIT', symbol, `DEMO ${side} LIMIT @ ${limitPrice} (${lots} lots)`);
+      this.pushFeed('LIMIT', symbol, `${side} LIMIT @ ${limitPrice} (${lots} lots)`);
       this.saveState();
       this.emit({ type: 'positions' });
       return ord;
@@ -974,7 +974,7 @@
     topUpDemoBalance(amountAED) {
       const amt = Math.max(100, Number(amountAED) || 0);
       this.state.balanceAED = Number((this.state.balanceAED + amt).toFixed(2));
-      this.pushFeed('INFO', 'DEMO', `Topped up demo balance by +${global.TPTStrategy.formatAED(amt)}`);
+      this.pushFeed('INFO', 'ACCT', `Topped up balance by +${global.TPTStrategy.formatAED(amt)}`);
       this.saveState();
       this.emit({ type: 'settings' });
     }
@@ -1007,7 +1007,7 @@
         this.state.balanceAED = Number((keepBal + realized).toFixed(2));
       }
       this.initSparklines();
-      this.pushFeed('INFO', 'SYSTEM', 'Demo account reset cleanly.');
+      this.pushFeed('INFO', 'SYSTEM', 'Account reset cleanly.');
       this.saveState();
       this.emit({ type: 'reset' });
     }

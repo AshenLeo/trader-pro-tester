@@ -1,5 +1,5 @@
 /* =====================================================================
-   TRADER PRO TESTER — Exact 3-Step H4-First Strategy Engine
+   TRADER PRO LIVE — Exact 3-Step H4-First Strategy Engine
    1) H4 Bias First (only-long / only-short / neutral-no-trade)
    2) Lower-TF Confirmation (H1/M15 pullback, rejection, momentum shift)
    3) 10-Factor Weighted Confluence /100
@@ -299,7 +299,7 @@
       reasons: [
         'Preserves discipline instead of chasing extended candles',
         `Improves fill price near ${formatPrice(entryMidB, spec.decimals)}`,
-        `Maintains ${riskAED} AED fixed demo risk cap`
+        `Maintains ${riskAED} AED fixed risk cap`
       ]
     };
 

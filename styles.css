@@ -1,6 +1,6 @@
 /* =====================================================================
-   TRADER PRO TESTER — Premium Obsidian & Brushed Gold Design System
-   Demo-Only Migration Test Copy · Responsive Desktop + Mobile
+   TRADER PRO LIVE — Obsidian & Brushed Gold Design System
+   H4-First Trading Cockpit · Responsive Desktop + Mobile
    ===================================================================== */
 
 :root {
@@ -318,7 +318,7 @@ button { cursor: pointer; }
   place-items: center;
 }
 
-/* ---------------- DEMO RIBBON ---------------- */
+/* ---------------- STATUS RIBBON (UNUSED) ---------------- */
 .demo-ribbon {
   display: flex;
   align-items: center;
@@ -2264,5 +2264,392 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 @media (max-width: 820px) {
   .bull-hero-stage { max-width: 175px; }
 }
+
+/* =====================================================================
+   MUSE TRADER PRO LIVE — Obsidian + Brushed-Gold Cockpit Design System
+   ===================================================================== */
+.live-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.13);
+  border: 1px solid rgba(74, 222, 128, 0.42);
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
+  flex-shrink: 0;
+}
+.live-brand-pill.sim-mode {
+  color: var(--gold-200);
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.42);
+  box-shadow: none;
+}
+.live-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+.live-brand-pill.sim-mode .live-brand-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 7px #fbbf24;
+}
+
+/* Glass elevation refinement */
+.card {
+  background:
+    linear-gradient(180deg, rgba(22, 26, 35, 0.88) 0%, rgba(12, 15, 20, 0.94) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 205, 0.055);
+}
+.card.gold-edge {
+  border-color: rgba(212, 175, 55, 0.38);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(212, 175, 55, 0.08), inset 0 1px 0 rgba(245, 223, 144, 0.2);
+}
+
+/* ---------- PnL Hero Front & Centre ---------- */
+.pnl-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.45fr);
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse 52% 85% at 88% 50%, rgba(212, 175, 55, 0.18), transparent 62%),
+    radial-gradient(ellipse 40% 60% at 8% 0%, rgba(245, 214, 123, 0.09), transparent 58%),
+    linear-gradient(135deg, rgba(19, 22, 29, 0.96) 0%, rgba(10, 12, 16, 0.98) 58%, rgba(24, 19, 10, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.44);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.54), 0 0 36px rgba(212, 175, 55, 0.11), inset 0 1px 0 rgba(255, 244, 196, 0.22);
+}
+.pnl-hero.bias-bear {
+  border-color: rgba(248, 113, 113, 0.4);
+  background:
+    radial-gradient(ellipse 52% 85% at 88% 50%, rgba(239, 68, 68, 0.16), transparent 62%),
+    linear-gradient(135deg, rgba(19, 18, 22, 0.96) 0%, rgba(10, 11, 15, 0.98) 58%, rgba(28, 14, 14, 0.96) 100%);
+}
+.pnl-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 36%, rgba(245, 223, 144, 0.05) 50%, transparent 64%);
+  background-size: 230% 100%;
+  animation: heroSweep 8.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pnl-hero-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pnl-hero-brandline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pnl-hero-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-200);
+}
+.pnl-hero-title {
+  margin: 2px 0 0;
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.pnl-primary-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.pnl-equity-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pnl-equity-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pnl-equity-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(30px, 4.1vw, 44px);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--gold-100);
+  text-shadow: 0 2px 24px rgba(212, 175, 55, 0.24);
+}
+.pnl-equity-val .unit {
+  font-size: 0.44em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-300);
+  margin-left: 6px;
+}
+.pnl-float-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.34);
+}
+.pnl-float-pill.pos {
+  color: var(--bull-bright);
+  border-color: rgba(74, 222, 128, 0.36);
+  background: rgba(34, 197, 94, 0.11);
+}
+.pnl-float-pill.neg {
+  color: var(--bear-bright);
+  border-color: rgba(248, 113, 113, 0.36);
+  background: rgba(239, 68, 68, 0.11);
+}
+.pnl-float-pill span.lbl {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.pnl-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.pnl-stat {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(7, 9, 13, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pnl-stat-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.pnl-stat-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pnl-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pnl-quick-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pnl-hero-right {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pnl-hero-right .bull-hero-stage {
+  max-width: 218px;
+}
+
+/* ---------- Selectable 7-Market Strip Cards ---------- */
+.markets-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+}
+.ms-card {
+  position: relative;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(19, 23, 30, 0.92), rgba(11, 14, 19, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 0;
+}
+.ms-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.36);
+}
+.ms-card.active {
+  border-color: rgba(242, 204, 89, 0.72);
+  background: linear-gradient(180deg, rgba(32, 27, 15, 0.95), rgba(15, 16, 20, 0.98));
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.16), inset 0 1px 0 rgba(255, 240, 185, 0.22);
+}
+.ms-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ms-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-price {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.ms-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+}
+.ms-spark svg {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+.ms-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10px;
+}
+.ms-card .badge {
+  font-size: 9px;
+  padding: 2px 5px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Home Main Chart + Plan A / B Cockpit Grid ---------- */
+.cockpit-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.cockpit-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.home-plan-card {
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(20, 24, 32, 0.9), rgba(11, 14, 19, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.home-plan-card.plan-a {
+  border-color: rgba(212, 175, 55, 0.48);
+  background: linear-gradient(180deg, rgba(31, 26, 14, 0.62), rgba(12, 14, 19, 0.96));
+  box-shadow: inset 0 1px 0 rgba(245, 223, 144, 0.14);
+}
+.home-chart-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.home-chart-canvas {
+  height: 330px;
+}
+
+@media (max-width: 1180px) {
+  .markets-strip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pnl-metrics-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cockpit-main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .pnl-hero {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    text-align: left;
+  }
+  .pnl-hero-right { order: -1; }
+  .pnl-hero-right .bull-hero-stage { max-width: 152px; }
+  .markets-strip-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .markets-strip-grid::-webkit-scrollbar { display: none; }
+  .ms-card {
+    min-width: 158px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .pnl-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-chart-canvas { height: 270px; }
+}
+
 
 

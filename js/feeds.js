@@ -1,5 +1,5 @@
 /* =====================================================================
-   TRADER PRO TESTER — Free No-Key Live Price Feed Manager
+   TRADER PRO LIVE — Free No-Key Live Price Feed Manager
    7/7 Markets Mapped · Automatic Per-Market SIM Fallback · Zero Keys
    Staggered polling · Pauses when tab hidden · Rebase-safe switching
    ===================================================================== */

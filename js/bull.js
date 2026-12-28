@@ -1,5 +1,5 @@
 /* =====================================================================
-   TRADER PRO TESTER — Muse Trader Pro Brand Animated Gold Bull Mark
+   TRADER PRO LIVE — Animated Gold Bull Mark
    1) Breathing motion (3.6s ease-in-out, subtle amplitude)
    2) Synced golden glow ring + counter-rotating dashed orbital rings
    3) Periodic diagonal gold shine sweep masked to bull silhouette (~5s)

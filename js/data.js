@@ -1,7 +1,7 @@
 /* =====================================================================
-   TRADER PRO TESTER — Market Definitions, Real-World Reference Levels
+   TRADER PRO LIVE — Market Definitions & Reference Levels
    (Dec 28, 2026) & Realistic Per-Market 1s Tick Volatility
-   DEMO ONLY: ticks after initial seed are simulated (no fake live feed)
+   Reference levels used as initial seed before live/proxy feeds sync
    ===================================================================== */
 (function (global) {
   const DEFAULT_USD_AED = 3.6725;
@@ -233,7 +233,7 @@
     const d = 86400000;
     return [
       {
-        id: 'DEMO-1001', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
+        id: 'MTP-1001', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
         entryPrice: 3574.20, exitPrice: 3598.00, sl: 3564.10, tp: 3598.00,
         riskAED: 74.18, pnlUSD: 47.60, pnlAED: 174.81, rMultiple: 2.36,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 86, h4Bias: 'BULLISH',
@@ -242,7 +242,7 @@
         notes: 'Clean H4 demand rebound during LDN/NY overlap. Followed Plan A strictly.'
       },
       {
-        id: 'DEMO-1002', symbol: 'EURUSD', side: 'SELL', lots: 0.14,
+        id: 'MTP-1002', symbol: 'EURUSD', side: 'SELL', lots: 0.14,
         entryPrice: 1.07340, exitPrice: 1.07040, sl: 1.07485, tp: 1.07020,
         riskAED: 74.55, pnlUSD: 42.00, pnlAED: 154.25, rMultiple: 2.07,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 81, h4Bias: 'BEARISH',
@@ -251,7 +251,7 @@
         notes: 'Closed ahead of NY close at +2R. H4 bearish structure held.'
       },
       {
-        id: 'DEMO-1003', symbol: 'US30', side: 'SELL', lots: 0.11,
+        id: 'MTP-1003', symbol: 'US30', side: 'SELL', lots: 0.11,
         entryPrice: 50740.0, exitPrice: 50925.0, sl: 50925.0, tp: 50320.0,
         riskAED: 74.74, pnlUSD: -20.35, pnlAED: -74.74, rMultiple: -1.0,
         plan: 'Plan B', timeframe: 'H4', confluenceScore: 63, h4Bias: 'BEARISH',
@@ -260,7 +260,7 @@
         notes: 'Plan B stopped out cleanly inside 75 AED risk cap.'
       },
       {
-        id: 'DEMO-1004', symbol: 'BTCUSD', side: 'BUY', lots: 0.03,
+        id: 'MTP-1004', symbol: 'BTCUSD', side: 'BUY', lots: 0.03,
         entryPrice: 48280.00, exitPrice: 49720.00, sl: 47600.00, tp: 49750.00,
         riskAED: 74.92, pnlUSD: 43.20, pnlAED: 158.65, rMultiple: 2.12,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 87, h4Bias: 'BULLISH',
@@ -269,16 +269,16 @@
         notes: 'Higher-low reclaim above 48.2k with smooth continuation.'
       },
       {
-        id: 'DEMO-1005', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
+        id: 'MTP-1005', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
         entryPrice: 3616.00, exitPrice: 3605.80, sl: 3605.80, tp: 3640.00,
         riskAED: 74.92, pnlUSD: -20.40, pnlAED: -74.92, rMultiple: -1.0,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 76, h4Bias: 'BULLISH',
         openTime: now - 1.9 * d, closeTime: now - 1.6 * d, status: 'CLOSED',
         reason: 'SL Hit', emotion: 'Neutral',
-        notes: 'Liquidity sweep before rebound. Accepted -1R demo loss.'
+        notes: 'Liquidity sweep before rebound. Accepted -1R risk-capped loss.'
       },
       {
-        id: 'DEMO-1006', symbol: 'NAS100', side: 'BUY', lots: 0.17,
+        id: 'MTP-1006', symbol: 'NAS100', side: 'BUY', lots: 0.17,
         entryPrice: 27860.0, exitPrice: 28085.0, sl: 27740.0, tp: 28110.0,
         riskAED: 74.92, pnlUSD: 38.25, pnlAED: 140.47, rMultiple: 1.88,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 79, h4Bias: 'BULLISH',
@@ -294,13 +294,13 @@
       id: 'POS-201', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
       entryPrice: 3594.80, sl: 3584.60, tp: 3621.00,
       plan: 'Plan A', timeframe: 'H4', openTime: now - 3 * 3600 * 1000,
-      notes: 'H4 demand pullback (DEMO sample position)'
+      notes: 'H4 demand pullback · Plan A active'
     },
     {
       id: 'POS-202', symbol: 'EURUSD', side: 'SELL', lots: 0.14,
       entryPrice: 1.07090, sl: 1.07235, tp: 1.06720,
       plan: 'Plan A', timeframe: 'H4', openTime: now - 1.5 * 3600 * 1000,
-      notes: 'Rejection off H4 EMA 50 (DEMO sample position)'
+      notes: 'Rejection off H4 EMA 50 · Plan A active'
     }
   ];
 

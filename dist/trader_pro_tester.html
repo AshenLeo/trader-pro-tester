@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Trader Pro Tester — DEMO trading simulator with H4-first confluence engine, 7 markets (free no-key live/proxy quotes with SIM fallback), 70–80 AED risk sizing, Plan A/B setups, journal, and 46 working tools." />
+  <meta name="description" content="Trader Pro Live — Obsidian &amp; brushed-gold H4-first trading cockpit across 7 markets with live/proxy price feeds, Plan A/B setups, 70–80 AED risk sizing, journal, and 46 working tools." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#0a0a0c" />
-  <meta property="og:title" content="Trader Pro Tester — DEMO" />
-  <meta property="og:description" content="Premium dark-gold DEMO trading simulator: H4-first confluence, 7 markets (live/proxy + SIM fallback), 70–80 AED sizing, and 46 interactive tools. No real money." />
+  <meta name="theme-color" content="#07080b" />
+  <meta property="og:title" content="Trader Pro Live" />
+  <meta property="og:description" content="Obsidian &amp; brushed-gold H4-first trading cockpit: 7 markets (live/proxy + SIM fallback), PnL hero, Plan A/B setups, 70–80 AED risk sizing, and 46 working tools." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Trader Pro Tester — DEMO" />
-  <meta name="twitter:description" content="DEMO-only H4-first trading simulator with live/proxy prices, Plan A/B, and 46 working tools." />
-  <title>Trader Pro Tester — DEMO</title>
+  <meta name="twitter:title" content="Trader Pro Live" />
+  <meta name="twitter:description" content="H4-first trading cockpit with animated gold bull crest, live/proxy feeds, Plan A/B, and 46 working tools." />
+  <title>Trader Pro Live</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='10%25' y1='0%25' x2='90%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fff7d6'/%3E%3Cstop offset='35%25' stop-color='%23f5d67b'/%3E%3Cstop offset='75%25' stop-color='%23d4af37'/%3E%3Cstop offset='100%25' stop-color='%23785408'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='94' fill='%23090b10' stroke='%23f0cc5e' stroke-width='7'/%3E%3Cg transform='translate(100,104) scale(0.82) translate(-100,-96)'%3E%3Cpath d='M62 72 C34 58,22 30,44 16 C40 36,52 52,76 61 L69 79 Z M138 72 C166 58,178 30,156 16 C160 36,148 52,124 61 L131 79 Z' fill='url(%23g)'/%3E%3Cpolygon points='68,62 100,48 132,62 148,79 152,107 132,146 100,168 68,146 48,107 52,79' fill='url(%23g)' stroke='%23221602' stroke-width='3'/%3E%3Cpolygon points='67,96 86,102 72,108' fill='%23fcd34d'/%3E%3Cpolygon points='133,96 114,102 128,108' fill='%23fcd34d'/%3E%3Cpath d='M88 156 A12 12 0 1 0 112 156' fill='none' stroke='%23f5d67b' stroke-width='6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
 /* =====================================================================
-   TRADER PRO TESTER — Premium Obsidian & Brushed Gold Design System
-   Demo-Only Migration Test Copy · Responsive Desktop + Mobile
+   TRADER PRO LIVE — Obsidian & Brushed Gold Design System
+   H4-First Trading Cockpit · Responsive Desktop + Mobile
    ===================================================================== */
 
 :root {
@@ -335,7 +335,7 @@ button { cursor: pointer; }
   place-items: center;
 }
 
-/* ---------------- DEMO RIBBON ---------------- */
+/* ---------------- STATUS RIBBON (UNUSED) ---------------- */
 .demo-ribbon {
   display: flex;
   align-items: center;
@@ -2282,61 +2282,442 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .bull-hero-stage { max-width: 175px; }
 }
 
+/* =====================================================================
+   MUSE TRADER PRO LIVE — Obsidian + Brushed-Gold Cockpit Design System
+   ===================================================================== */
+.live-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.13);
+  border: 1px solid rgba(74, 222, 128, 0.42);
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
+  flex-shrink: 0;
+}
+.live-brand-pill.sim-mode {
+  color: var(--gold-200);
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.42);
+  box-shadow: none;
+}
+.live-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+.live-brand-pill.sim-mode .live-brand-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 7px #fbbf24;
+}
+
+/* Glass elevation refinement */
+.card {
+  background:
+    linear-gradient(180deg, rgba(22, 26, 35, 0.88) 0%, rgba(12, 15, 20, 0.94) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 205, 0.055);
+}
+.card.gold-edge {
+  border-color: rgba(212, 175, 55, 0.38);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(212, 175, 55, 0.08), inset 0 1px 0 rgba(245, 223, 144, 0.2);
+}
+
+/* ---------- PnL Hero Front & Centre ---------- */
+.pnl-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.45fr);
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse 52% 85% at 88% 50%, rgba(212, 175, 55, 0.18), transparent 62%),
+    radial-gradient(ellipse 40% 60% at 8% 0%, rgba(245, 214, 123, 0.09), transparent 58%),
+    linear-gradient(135deg, rgba(19, 22, 29, 0.96) 0%, rgba(10, 12, 16, 0.98) 58%, rgba(24, 19, 10, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.44);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.54), 0 0 36px rgba(212, 175, 55, 0.11), inset 0 1px 0 rgba(255, 244, 196, 0.22);
+}
+.pnl-hero.bias-bear {
+  border-color: rgba(248, 113, 113, 0.4);
+  background:
+    radial-gradient(ellipse 52% 85% at 88% 50%, rgba(239, 68, 68, 0.16), transparent 62%),
+    linear-gradient(135deg, rgba(19, 18, 22, 0.96) 0%, rgba(10, 11, 15, 0.98) 58%, rgba(28, 14, 14, 0.96) 100%);
+}
+.pnl-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 36%, rgba(245, 223, 144, 0.05) 50%, transparent 64%);
+  background-size: 230% 100%;
+  animation: heroSweep 8.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pnl-hero-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pnl-hero-brandline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pnl-hero-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-200);
+}
+.pnl-hero-title {
+  margin: 2px 0 0;
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.pnl-primary-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.pnl-equity-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pnl-equity-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pnl-equity-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(30px, 4.1vw, 44px);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--gold-100);
+  text-shadow: 0 2px 24px rgba(212, 175, 55, 0.24);
+}
+.pnl-equity-val .unit {
+  font-size: 0.44em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-300);
+  margin-left: 6px;
+}
+.pnl-float-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.34);
+}
+.pnl-float-pill.pos {
+  color: var(--bull-bright);
+  border-color: rgba(74, 222, 128, 0.36);
+  background: rgba(34, 197, 94, 0.11);
+}
+.pnl-float-pill.neg {
+  color: var(--bear-bright);
+  border-color: rgba(248, 113, 113, 0.36);
+  background: rgba(239, 68, 68, 0.11);
+}
+.pnl-float-pill span.lbl {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.pnl-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.pnl-stat {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(7, 9, 13, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pnl-stat-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.pnl-stat-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pnl-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pnl-quick-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pnl-hero-right {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pnl-hero-right .bull-hero-stage {
+  max-width: 218px;
+}
+
+/* ---------- Selectable 7-Market Strip Cards ---------- */
+.markets-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+}
+.ms-card {
+  position: relative;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(19, 23, 30, 0.92), rgba(11, 14, 19, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 0;
+}
+.ms-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.36);
+}
+.ms-card.active {
+  border-color: rgba(242, 204, 89, 0.72);
+  background: linear-gradient(180deg, rgba(32, 27, 15, 0.95), rgba(15, 16, 20, 0.98));
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.16), inset 0 1px 0 rgba(255, 240, 185, 0.22);
+}
+.ms-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ms-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-price {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.ms-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+}
+.ms-spark svg {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+.ms-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10px;
+}
+.ms-card .badge {
+  font-size: 9px;
+  padding: 2px 5px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Home Main Chart + Plan A / B Cockpit Grid ---------- */
+.cockpit-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.cockpit-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.home-plan-card {
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(20, 24, 32, 0.9), rgba(11, 14, 19, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.home-plan-card.plan-a {
+  border-color: rgba(212, 175, 55, 0.48);
+  background: linear-gradient(180deg, rgba(31, 26, 14, 0.62), rgba(12, 14, 19, 0.96));
+  box-shadow: inset 0 1px 0 rgba(245, 223, 144, 0.14);
+}
+.home-chart-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.home-chart-canvas {
+  height: 330px;
+}
+
+@media (max-width: 1180px) {
+  .markets-strip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pnl-metrics-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cockpit-main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .pnl-hero {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    text-align: left;
+  }
+  .pnl-hero-right { order: -1; }
+  .pnl-hero-right .bull-hero-stage { max-width: 152px; }
+  .markets-strip-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .markets-strip-grid::-webkit-scrollbar { display: none; }
+  .ms-card {
+    min-width: 158px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  .pnl-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-chart-canvas { height: 270px; }
+}
+
+
 
 
 </style>
 </head>
 <body style="background:#060709;color:#f3f4f6;margin:0">
-  <noscript><div style="padding:24px;color:#f5d67b;background:#0a0a0c;font-family:sans-serif">Trader Pro Tester requires JavaScript enabled to run the demo simulator.</div></noscript>
+  <noscript><div style="padding:24px;color:#f5d67b;background:#0a0a0c;font-family:sans-serif">Trader Pro Live requires JavaScript enabled to run.</div></noscript>
   <canvas id="confettiCanvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
 
   <div id="app" class="app-shell">
-    <!-- Persistent Top Bar -->
+    <!-- Persistent Obsidian Glass Top Bar -->
     <header class="topbar" id="topbar">
       <div class="topbar-left">
-        <button class="brand-btn" id="brandHomeBtn" aria-label="Trader Pro Tester Home">
+        <button class="brand-btn" id="brandHomeBtn" aria-label="Trader Pro Live Home">
           <span class="brand-logo" id="headerBullLogo"></span>
           <span class="brand-text">
-            <span class="brand-title">Trader <span class="gold-text">Pro</span></span>
-            <span class="brand-subtitle">Tester · Migration Copy</span>
+            <span class="brand-title">TRADER <span class="gold-text">PRO LIVE</span></span>
+            <span class="brand-subtitle" id="headerFeedSummary">Checking live feeds…</span>
           </span>
         </button>
-        <span class="demo-pill" title="Demo only: simulated prices, no real trading or broker connection">
-          <span class="demo-dot"></span>
-          DEMO
+        <span class="live-brand-pill" id="headerLivePill" title="Live public market quotes with automatic SIM fallback">
+          <span class="live-brand-dot"></span>
+          LIVE
         </span>
       </div>
 
-      <div class="topbar-center" id="topbarMetrics" aria-label="Live Demo Account Balance and Equity"></div>
+      <div class="topbar-center" id="topbarMetrics" aria-label="Account Balance, Equity, and Floating PnL"></div>
 
       <div class="topbar-right">
         <div class="sim-controls" id="simControls">
-          <button class="sim-btn" id="simToggleBtn" title="Pause or resume simulated market ticks" aria-label="Toggle simulation">
+          <button class="sim-btn" id="simToggleBtn" title="Pause or resume fallback market ticks" aria-label="Toggle feed tick engine">
             <span id="simStatusDot" class="sim-dot running"></span>
-            <span id="simToggleLabel">SIM</span>
+            <span id="simToggleLabel">LIVE</span>
           </button>
-          <select id="simSpeedSelect" class="sim-speed" aria-label="Simulation speed">
+          <select id="simSpeedSelect" class="sim-speed" aria-label="Fallback tick speed">
             <option value="0.5">0.5x</option>
             <option value="1" selected>1x</option>
             <option value="2">2x</option>
             <option value="5">5x</option>
           </select>
         </div>
-        <button class="icon-btn" id="alertsQuickBtn" title="Notifications & Price Alerts" aria-label="Open notifications and alerts">
+        <button class="icon-btn" id="alertsQuickBtn" title="Notifications &amp; Price Alerts" aria-label="Open notifications and alerts">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="badge-count hidden" id="alertBadgeCount">0</span>
         </button>
-        <button class="icon-btn" id="settingsQuickBtn" title="Settings & Demo Profile" aria-label="Open Settings">
+        <button class="icon-btn" id="settingsQuickBtn" title="Settings &amp; Feeds" aria-label="Open Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
-
-    <!-- Persistent DEMO Label Ribbon -->
-    <div class="demo-ribbon" role="note">
-      <span class="demo-ribbon-tag">DEMO ONLY</span>
-      <span id="demoRibbonText">Free no-key live quotes with SIM fallback · Checking feeds… · Risk rule: 70–80 AED</span>
-    </div>
 
     <!-- Desktop Navigation -->
     <nav class="desktop-nav" id="desktopNav" aria-label="Primary navigation">
@@ -2366,17 +2747,16 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       </button>
     </nav>
 
-    <!-- Live Simulated Market Strip -->
-    <div class="ticker-strip" id="tickerStrip" aria-label="Live simulated market prices"></div>
+    <!-- Live Market Ticker Strip -->
+    <div class="ticker-strip" id="tickerStrip" aria-label="Live market prices"></div>
 
     <!-- Main Content -->
     <main class="main-content" id="mainContent">
       <section id="viewRoot" class="view-root">
-        <div style="padding:22px;border-radius:16px;background:#12151c;border:1px solid rgba(212,175,55,0.45);color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif">
-          <div style="display:inline-block;padding:3px 9px;border-radius:99px;background:rgba(212,175,55,0.18);border:1px solid rgba(212,175,55,0.5);color:#f5df90;font-size:11px;font-weight:800;letter-spacing:0.1em;margin-bottom:10px">DEMO ONLY · STATIC SHELL</div>
-          <h1 style="margin:0 0 8px;font-size:24px;color:#ffffff">Trader <span style="color:#f5d67b">Pro</span> Tester</h1>
-          <p style="margin:0 0 12px;color:#a8b0be;font-size:13.5px;line-height:1.5">7 simulated markets (Gold, BTC, US Tech, US30, Oil, Silver, EURUSD) · H4-first confluence engine · 70–80 AED risk sizing · 46 interactive demo tools.</p>
-          <p style="margin:0;color:#e9c452;font-size:12px;font-family:ui-monospace,monospace">HTML reached browser successfully. Loading live demo simulator…</p>
+        <div style="padding:22px;border-radius:16px;background:#101319;border:1px solid rgba(212,175,55,0.4);color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif">
+          <div style="display:inline-block;padding:3px 9px;border-radius:99px;background:rgba(34,197,94,0.16);border:1px solid rgba(74,222,128,0.45);color:#86efac;font-size:11px;font-weight:800;letter-spacing:0.1em;margin-bottom:10px">LIVE</div>
+          <h1 style="margin:0 0 8px;font-size:24px;color:#ffffff">Trader <span style="color:#f5d67b">Pro Live</span></h1>
+          <p style="margin:0 0 12px;color:#a8b0be;font-size:13.5px;line-height:1.5">Loading PnL cockpit, 7 live/proxy markets, H4 chart, Plan A/B setups, and 46 tools…</p>
         </div>
       </section>
     </main>
@@ -2429,7 +2809,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   <!-- Scripts -->
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Muse Trader Pro Brand Animated Gold Bull Mark
+   TRADER PRO LIVE — Animated Gold Bull Mark
    1) Breathing motion (3.6s ease-in-out, subtle amplitude)
    2) Synced golden glow ring + counter-rotating dashed orbital rings
    3) Periodic diagonal gold shine sweep masked to bull silhouette (~5s)
@@ -2679,9 +3059,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Market Definitions, Real-World Reference Levels
+   TRADER PRO LIVE — Market Definitions & Reference Levels
    (Dec 28, 2026) & Realistic Per-Market 1s Tick Volatility
-   DEMO ONLY: ticks after initial seed are simulated (no fake live feed)
+   Reference levels used as initial seed before live/proxy feeds sync
    ===================================================================== */
 (function (global) {
   const DEFAULT_USD_AED = 3.6725;
@@ -2913,7 +3293,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     const d = 86400000;
     return [
       {
-        id: 'DEMO-1001', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
+        id: 'MTP-1001', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
         entryPrice: 3574.20, exitPrice: 3598.00, sl: 3564.10, tp: 3598.00,
         riskAED: 74.18, pnlUSD: 47.60, pnlAED: 174.81, rMultiple: 2.36,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 86, h4Bias: 'BULLISH',
@@ -2922,7 +3302,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         notes: 'Clean H4 demand rebound during LDN/NY overlap. Followed Plan A strictly.'
       },
       {
-        id: 'DEMO-1002', symbol: 'EURUSD', side: 'SELL', lots: 0.14,
+        id: 'MTP-1002', symbol: 'EURUSD', side: 'SELL', lots: 0.14,
         entryPrice: 1.07340, exitPrice: 1.07040, sl: 1.07485, tp: 1.07020,
         riskAED: 74.55, pnlUSD: 42.00, pnlAED: 154.25, rMultiple: 2.07,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 81, h4Bias: 'BEARISH',
@@ -2931,7 +3311,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         notes: 'Closed ahead of NY close at +2R. H4 bearish structure held.'
       },
       {
-        id: 'DEMO-1003', symbol: 'US30', side: 'SELL', lots: 0.11,
+        id: 'MTP-1003', symbol: 'US30', side: 'SELL', lots: 0.11,
         entryPrice: 50740.0, exitPrice: 50925.0, sl: 50925.0, tp: 50320.0,
         riskAED: 74.74, pnlUSD: -20.35, pnlAED: -74.74, rMultiple: -1.0,
         plan: 'Plan B', timeframe: 'H4', confluenceScore: 63, h4Bias: 'BEARISH',
@@ -2940,7 +3320,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         notes: 'Plan B stopped out cleanly inside 75 AED risk cap.'
       },
       {
-        id: 'DEMO-1004', symbol: 'BTCUSD', side: 'BUY', lots: 0.03,
+        id: 'MTP-1004', symbol: 'BTCUSD', side: 'BUY', lots: 0.03,
         entryPrice: 48280.00, exitPrice: 49720.00, sl: 47600.00, tp: 49750.00,
         riskAED: 74.92, pnlUSD: 43.20, pnlAED: 158.65, rMultiple: 2.12,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 87, h4Bias: 'BULLISH',
@@ -2949,16 +3329,16 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         notes: 'Higher-low reclaim above 48.2k with smooth continuation.'
       },
       {
-        id: 'DEMO-1005', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
+        id: 'MTP-1005', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
         entryPrice: 3616.00, exitPrice: 3605.80, sl: 3605.80, tp: 3640.00,
         riskAED: 74.92, pnlUSD: -20.40, pnlAED: -74.92, rMultiple: -1.0,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 76, h4Bias: 'BULLISH',
         openTime: now - 1.9 * d, closeTime: now - 1.6 * d, status: 'CLOSED',
         reason: 'SL Hit', emotion: 'Neutral',
-        notes: 'Liquidity sweep before rebound. Accepted -1R demo loss.'
+        notes: 'Liquidity sweep before rebound. Accepted -1R risk-capped loss.'
       },
       {
-        id: 'DEMO-1006', symbol: 'NAS100', side: 'BUY', lots: 0.17,
+        id: 'MTP-1006', symbol: 'NAS100', side: 'BUY', lots: 0.17,
         entryPrice: 27860.0, exitPrice: 28085.0, sl: 27740.0, tp: 28110.0,
         riskAED: 74.92, pnlUSD: 38.25, pnlAED: 140.47, rMultiple: 1.88,
         plan: 'Plan A', timeframe: 'H4', confluenceScore: 79, h4Bias: 'BULLISH',
@@ -2974,13 +3354,13 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       id: 'POS-201', symbol: 'XAUUSD', side: 'BUY', lots: 0.02,
       entryPrice: 3594.80, sl: 3584.60, tp: 3621.00,
       plan: 'Plan A', timeframe: 'H4', openTime: now - 3 * 3600 * 1000,
-      notes: 'H4 demand pullback (DEMO sample position)'
+      notes: 'H4 demand pullback · Plan A active'
     },
     {
       id: 'POS-202', symbol: 'EURUSD', side: 'SELL', lots: 0.14,
       entryPrice: 1.07090, sl: 1.07235, tp: 1.06720,
       plan: 'Plan A', timeframe: 'H4', openTime: now - 1.5 * 3600 * 1000,
-      notes: 'Rejection off H4 EMA 50 (DEMO sample position)'
+      notes: 'Rejection off H4 EMA 50 · Plan A active'
     }
   ];
 
@@ -3008,7 +3388,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Live Technical Indicators Engine
+   TRADER PRO LIVE — Live Technical Indicators Engine
    Computed directly from simulated OHLCV candles:
    EMA 20/50, VWAP, RSI(14), MACD(12/26/9), ATR(14), Momentum,
    Structure (HH/HL/LH/LL), and Candle Pattern Detection
@@ -3196,7 +3576,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Exact 3-Step H4-First Strategy Engine
+   TRADER PRO LIVE — Exact 3-Step H4-First Strategy Engine
    1) H4 Bias First (only-long / only-short / neutral-no-trade)
    2) Lower-TF Confirmation (H1/M15 pullback, rejection, momentum shift)
    3) 10-Factor Weighted Confluence /100
@@ -3496,7 +3876,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       reasons: [
         'Preserves discipline instead of chasing extended candles',
         `Improves fill price near ${formatPrice(entryMidB, spec.decimals)}`,
-        `Maintains ${riskAED} AED fixed demo risk cap`
+        `Maintains ${riskAED} AED fixed risk cap`
       ]
     };
 
@@ -3542,12 +3922,12 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Expanded Demo Trading Engine
+   MUSE TRADER PRO LIVE — Trading Engine
    Bid/Ask/High/Low, Pending Orders, Partial Close, Close All, Breakeven,
    Trailing Stop, Tool Favourites/Recents, Notes & localStorage Persistence
    ===================================================================== */
 (function (global) {
-  const STORAGE_KEY = 'trader_pro_tester_demo_v3';
+  const STORAGE_KEY = 'muse_trader_pro_live_v4';
   const memFallback = new Map();
   const safeGet = k => { try { return global.localStorage.getItem(k); } catch { return memFallback.get(k) || null; } };
   const safeSet = (k, v) => { try { global.localStorage.setItem(k, v); } catch { memFallback.set(k, v); } };
@@ -3649,7 +4029,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       this.state = this.loadState();
       this.initSparklines();
       if (!this.state.signalFeed.length) {
-        this.pushFeed('INFO', 'SYSTEM', 'Trader Pro Tester ready in DEMO mode (simulated data only).');
+        this.pushFeed('INFO', 'SYSTEM', 'Muse Trader Pro Live ready · live/proxy feeds active.');
       }
     }
 
@@ -3694,7 +4074,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         ...t,
         confluenceScore: t.confluenceScore || (idx % 2 === 0 ? 84 : 74),
         h4Bias: t.h4Bias || (t.side === 'BUY' ? 'BULLISH' : 'BEARISH'),
-        tags: t.tags || [t.plan, 'H4-Aligned', 'DEMO'],
+        tags: t.tags || [t.plan, 'H4-Aligned', 'H4'],
         snapshotLabel: `${t.symbol} · ${t.timeframe || 'H4'} · ${t.plan}`
       }));
       const realizedAED = history.reduce((sum, t) => sum + t.pnlAED, 0);
@@ -3723,7 +4103,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         checklistProgress: {},
         toolFavorites: ['pos-size', 'rr-calc', 'h4-countdown', 'chk-confluence'],
         recentTools: ['pos-size', 'risk-aed'],
-        scratchNotes: 'DEMO TEST NOTE:\n- Seeded from Dec 28, 2026 public reference levels.\n- Always confirm H4 bias first.\n- Keep risk strictly 70–80 AED.',
+        scratchNotes: 'MUSE TRADER PRO LIVE NOTES:\n- Always confirm H4 bias first.\n- Keep risk strictly 70–80 AED.\n- Wait for Plan A/B confirmation.',
         signalFeed: [],
         orderSeq: 205
       };
@@ -4235,7 +4615,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         });
       }
 
-      // Pending demo limit order fills
+      // Pending limit order fills
       const filled = [];
       this.state.pendingOrders.forEach(ord => {
         const m = this.getMarket(ord.symbol);
@@ -4253,7 +4633,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           tp: ord.tp,
           plan: ord.plan,
           timeframe: ord.timeframe,
-          notes: `Filled DEMO limit @ ${ord.limitPrice}`
+          notes: `Filled limit @ ${ord.limitPrice}`
         });
         events.push({ kind: 'limit_filled', pos });
       });
@@ -4312,10 +4692,10 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         confluenceScore,
         h4Bias,
         openTime: Date.now(),
-        notes: notes || `${plan} demo execution`
+        notes: notes || `${plan} execution`
       };
       this.state.openPositions.unshift(pos);
-      this.pushFeed('TRADE', symbol, `DEMO ${side} ${pos.lots} ${symbol} @ ${global.TPTStrategy.formatPrice(fillPrice, spec.decimals)} (${plan})`);
+      this.pushFeed('TRADE', symbol, `${side} ${pos.lots} ${symbol} @ ${global.TPTStrategy.formatPrice(fillPrice, spec.decimals)} (${plan})`);
       this.saveState();
       this.emit({ type: 'positions' });
       return pos;
@@ -4334,7 +4714,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         createdAt: Date.now()
       };
       this.state.pendingOrders.unshift(ord);
-      this.pushFeed('LIMIT', symbol, `DEMO ${side} LIMIT @ ${limitPrice} (${lots} lots)`);
+      this.pushFeed('LIMIT', symbol, `${side} LIMIT @ ${limitPrice} (${lots} lots)`);
       this.saveState();
       this.emit({ type: 'positions' });
       return ord;
@@ -4517,7 +4897,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     topUpDemoBalance(amountAED) {
       const amt = Math.max(100, Number(amountAED) || 0);
       this.state.balanceAED = Number((this.state.balanceAED + amt).toFixed(2));
-      this.pushFeed('INFO', 'DEMO', `Topped up demo balance by +${global.TPTStrategy.formatAED(amt)}`);
+      this.pushFeed('INFO', 'ACCT', `Topped up balance by +${global.TPTStrategy.formatAED(amt)}`);
       this.saveState();
       this.emit({ type: 'settings' });
     }
@@ -4550,7 +4930,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         this.state.balanceAED = Number((keepBal + realized).toFixed(2));
       }
       this.initSparklines();
-      this.pushFeed('INFO', 'SYSTEM', 'Demo account reset cleanly.');
+      this.pushFeed('INFO', 'SYSTEM', 'Account reset cleanly.');
       this.saveState();
       this.emit({ type: 'reset' });
     }
@@ -4582,7 +4962,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Crisp DPR Canvas Charts
+   TRADER PRO LIVE — Crisp DPR Canvas Charts
    Candlestick & Line toggle, EMA 20/50, VWAP, S/R, Plan A & B shaded,
    Open Positions overlays, Crosshair OHLC, Sparklines, Equity Curve
    ===================================================================== */
@@ -4727,7 +5107,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     ctx.font = tfId === 'H4' ? '800 11.5px ui-monospace, monospace' : '700 11px ui-monospace, monospace';
     ctx.fillStyle = tfId === 'H4' ? 'rgba(245,214,123,0.9)' : 'rgba(168,176,190,0.65)';
     ctx.textAlign = 'left';
-    ctx.fillText(`${spec.id} · ${tfId}${tfId === 'H4' ? ' (BIAS TF)' : ''} · ${chartMode.toUpperCase()} · DEMO`, padLeft + 6, padTop + 11);
+    ctx.fillText(`${spec.id} · ${tfId}${tfId === 'H4' ? ' (BIAS TF)' : ''} · ${chartMode.toUpperCase()} · LIVE`, padLeft + 6, padTop + 11);
     ctx.restore();
 
     // S/R Zones
@@ -5056,7 +5436,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       ctx.fillStyle = '#6f7785';
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('No closed demo trades yet', width / 2, height / 2);
+      ctx.fillText('No closed trades yet', width / 2, height / 2);
       return;
     }
 
@@ -5092,7 +5472,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Exact 46-Tool Catalog per Full Expanded Spec
+   MUSE TRADER PRO LIVE — Exact 46-Tool Catalog
    Calculators (10) · Market (10) · Strategy (10) · Journal/Stats (8) · Utilities (8)
    ===================================================================== */
 (function (global) {
@@ -5114,7 +5494,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     { id: 'pnl-calc', num: 5, category: 'calculators', name: 'Profit / Loss', desc: 'Estimate BUY/SELL profit or loss in AED, USD & pips.' },
     { id: 'rr-calc', num: 6, category: 'calculators', name: 'R:R Ratio', desc: 'Compute risk-to-reward ratio & break-even win rate.' },
     { id: 'drawdown', num: 7, category: 'calculators', name: 'Drawdown', desc: 'Peak-to-trough loss % and recovery gain required.' },
-    { id: 'compounding', num: 8, category: 'calculators', name: 'Compounding', desc: 'Multi-month demo account compounding growth table.' },
+    { id: 'compounding', num: 8, category: 'calculators', name: 'Compounding', desc: 'Multi-month account compounding growth table.' },
     { id: 'lot-conv', num: 9, category: 'calculators', name: 'Lot Converter', desc: 'Convert Standard, Mini, Micro lots and raw units.' },
     { id: 'breakeven', num: 10, category: 'calculators', name: 'Breakeven / Recovery', desc: 'Partial TP scaling, BE protection & recovery trades.' },
 
@@ -5122,10 +5502,10 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     { id: 'spread-cost', num: 11, category: 'market', name: 'Spread Cost', desc: 'Measure spread + commission drag vs 75 AED risk.' },
     { id: 'atr-vol', num: 12, category: 'market', name: 'ATR Volatility', desc: 'Live H4 ATR volatility & safe stop buffer sizing.' },
     { id: 'dubai-sessions', num: 13, category: 'market', name: 'Session Times Dubai', desc: 'Live Dubai GST, London, NY, Tokyo & overlap clocks.' },
-    { id: 'market-hours', num: 14, category: 'market', name: 'Market Hours', desc: 'Open/closed schedule & status for all 7 demo assets.' },
-    { id: 'econ-cal', num: 15, category: 'market', name: 'Economic Calendar (Demo)', desc: 'Filterable simulated High/Med/Low news events.' },
-    { id: 'corr-matrix', num: 16, category: 'market', name: 'Correlation Matrix (Demo)', desc: 'Cross-asset correlation heatmap across 7 markets.' },
-    { id: 'ccy-strength', num: 17, category: 'market', name: 'Currency Strength (Demo)', desc: 'Simulated strength meter: USD, EUR, XAU, BTC, Oil.' },
+    { id: 'market-hours', num: 14, category: 'market', name: 'Market Hours', desc: 'Open/closed schedule & status for all 7 markets.' },
+    { id: 'econ-cal', num: 15, category: 'market', name: 'Economic Calendar', desc: 'Filterable High/Med/Low macro events calendar.' },
+    { id: 'corr-matrix', num: 16, category: 'market', name: 'Correlation Matrix', desc: 'Cross-asset correlation heatmap across 7 markets.' },
+    { id: 'ccy-strength', num: 17, category: 'market', name: 'Currency Strength', desc: 'Relative strength meter: USD, EUR, XAU, BTC, Oil.' },
     { id: 'pivots', num: 18, category: 'market', name: 'Pivot Points', desc: 'Classic & Fibonacci daily S/R pivot calculations.' },
     { id: 'fib-levels', num: 19, category: 'market', name: 'Fibonacci Levels', desc: 'Retracements & extensions from Swing High/Low.' },
     { id: 'sr-zones', num: 20, category: 'market', name: 'Support / Resistance', desc: 'Inspect & generate key demand/supply zones per market.' },
@@ -5143,24 +5523,24 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     { id: 'candle-guide', num: 30, category: 'strategy', name: 'Candle Pattern Guide', desc: 'Reference guide for Engulfing, Pin Bar, Doji & more.' },
 
     // Journal / Stats (31–38)
-    { id: 'win-rate', num: 31, category: 'journal', name: 'Win Rate', desc: 'Live demo win rate + break-even WR comparison.' },
-    { id: 'expectancy', num: 32, category: 'journal', name: 'Expectancy', desc: 'Average expected AED & R per demo trade.' },
+    { id: 'win-rate', num: 31, category: 'journal', name: 'Win Rate', desc: 'Live win rate + break-even WR comparison.' },
+    { id: 'expectancy', num: 32, category: 'journal', name: 'Expectancy', desc: 'Average expected AED & R per trade.' },
     { id: 'profit-factor', num: 33, category: 'journal', name: 'Profit Factor', desc: 'Gross win vs gross loss ratio from journal.' },
     { id: 'streak-tracker', num: 34, category: 'journal', name: 'Streak Tracker', desc: 'Current & best win/loss streaks + ruin estimate.' },
     { id: 'eq-curve-tool', num: 35, category: 'journal', name: 'Equity Curve', desc: 'Dedicated interactive equity curve chart view.' },
-    { id: 'pnl-calendar', num: 36, category: 'journal', name: 'Daily PnL Calendar', desc: '21-day color-coded demo PnL heatmap.' },
-    { id: 'jrn-quick-add', num: 37, category: 'journal', name: 'Trade Journal Quick-Add', desc: 'Log a custom demo trade straight into Journal.' },
+    { id: 'pnl-calendar', num: 36, category: 'journal', name: 'Daily PnL Calendar', desc: '21-day color-coded PnL heatmap.' },
+    { id: 'jrn-quick-add', num: 37, category: 'journal', name: 'Trade Journal Quick-Add', desc: 'Log a custom trade straight into Journal.' },
     { id: 'goal-tracker', num: 38, category: 'journal', name: 'Goal Tracker', desc: 'Monthly AED & R target tracker vs live PnL.' },
 
     // Utilities (39–46)
-    { id: 'price-alerts', num: 39, category: 'utilities', name: 'Price Alerts (Demo)', desc: 'Manage live alerts against simulated prices.' },
+    { id: 'price-alerts', num: 39, category: 'utilities', name: 'Price Alerts', desc: 'Manage live price alerts across all 7 markets.' },
     { id: 'countdown-timer', num: 40, category: 'utilities', name: 'Countdown / Timer', desc: 'Live H4 candle close + custom patience wait timer.' },
     { id: 'fx-aed-usd', num: 41, category: 'utilities', name: 'Currency Converter AED/USD', desc: 'Fast AED ↔ USD ↔ EUR/GBP/JPY converter.' },
-    { id: 'gold-aed', num: 42, category: 'utilities', name: 'Gold Gram/Ounce AED', desc: 'Convert oz, grams, kg & tola to AED at live sim gold.' },
+    { id: 'gold-aed', num: 42, category: 'utilities', name: 'Gold Gram/Ounce AED', desc: 'Convert oz, grams, kg & tola to AED at live gold.' },
     { id: 'pct-change', num: 43, category: 'utilities', name: 'Percentage Change', desc: 'Compute % delta & +/- target price projections.' },
     { id: 'avg-price', num: 44, category: 'utilities', name: 'Average Price', desc: 'Calculate weighted average entry for scaled fills.' },
     { id: 'notes-tool', num: 45, category: 'utilities', name: 'Notes', desc: 'Persistent personal trading scratchpad saved locally.' },
-    { id: 'settings-reset', num: 46, category: 'utilities', name: 'Settings / Reset Demo', desc: 'Top-up, export backup or reset demo state safely.' }
+    { id: 'settings-reset', num: 46, category: 'utilities', name: 'Settings / Reset Account', desc: 'Top-up, export backup or reset local state safely.' }
   ];
 
   global.TPTToolsData = { TOOL_CATEGORIES, TOOLS_CATALOG };
@@ -5169,7 +5549,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Interactive Engines for Exact 46 Working Tools
+   MUSE TRADER PRO LIVE — Interactive Engines for Exact 46 Working Tools
    Every single tool (1–46) computes or interacts live. Zero placeholders.
    ===================================================================== */
 (function (global) {
@@ -5644,7 +6024,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       case 'market-hours': {
         const rows = [
           { name: 'Gold (XAUUSD)', hours: 'Mon–Fri · 23h/day', prime: '16:00–22:00 GST' },
-          { name: 'BTC (BTCUSD)', hours: '24/7 Demo Market', prime: 'NY & Weekend vol' },
+          { name: 'BTC (BTCUSD)', hours: '24/7 Live Crypto', prime: 'NY & Weekend vol' },
           { name: 'US Tech (NAS100)', hours: 'Mon–Fri · US Open 17:30 GST', prime: '17:30–22:00 GST' },
           { name: 'US30 (Dow)', hours: 'Mon–Fri · US Open 17:30 GST', prime: '17:30–21:30 GST' },
           { name: 'Oil (WTI)', hours: 'Mon–Fri · 23h/day', prime: '17:00–21:00 GST' },
@@ -5653,7 +6033,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         ];
         container.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Market</th><th>Schedule</th><th>Prime Liquidity</th></tr></thead><tbody>
           ${rows.map(r => `<tr><td><strong>${r.name}</strong></td><td>${r.hours}</td><td class="gold-text mono">${r.prime}</td></tr>`).join('')}
-        </tbody></table></div><p class="muted-text" style="font-size:11.5px;margin-top:8px">All 7 markets run 24/7 inside Trader Pro Tester DEMO simulator.</p>`;
+        </tbody></table></div><p class="muted-text" style="font-size:11.5px;margin-top:8px">All 7 markets tracked continuously inside Muse Trader Pro Live.</p>`;
         break;
       }
 
@@ -5663,7 +6043,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           const list = global.TPTData.SIMULATED_NEWS.filter(n => f === 'ALL' || n.impact === f);
           container.innerHTML = `
             <div class="chip-bar" style="margin-bottom:10px">${['ALL', 'High', 'Medium', 'Low'].map(x => `<button class="filter-chip ${f === x ? 'active' : ''}" data-i="${x}">${x}</button>`).join('')}</div>
-            <div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>CCY</th><th>Impact</th><th>Event (Demo)</th></tr></thead><tbody>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>CCY</th><th>Impact</th><th>Event (Schedule)</th></tr></thead><tbody>
               ${list.map(n => `<tr><td class="mono">${n.time}</td><td><span class="badge badge-gold">${n.currency}</span></td><td><span class="badge ${n.impact === 'High' ? 'badge-notrade' : n.impact === 'Medium' ? 'badge-wait' : 'badge-neutral'}">${n.impact}</span></td><td>${n.event}</td></tr>`).join('')}
             </tbody></table></div>
           `;
@@ -5684,7 +6064,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           [0.08, 0.12, 0.24, 0.39, 0.78, 1.00, 0.14],
           [0.22, 0.26, 0.19, 0.09, -0.05, 0.14, 1.00]
         ];
-        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Demo static correlation matrix — avoid stacking correlated trades at full risk.</p>
+        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Cross-asset correlation matrix — avoid stacking correlated trades at full risk.</p>
           <div class="table-wrap"><table class="data-table"><thead><tr><th></th>${syms.map(s => `<th class="center">${s.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>
           ${syms.map((r, i) => `<tr><td><strong>${r}</strong></td>${m[i].map(v => `<td class="matrix-cell ${v >= 0.5 ? 'matrix-pos' : v <= -0.3 ? 'matrix-neg' : 'matrix-neu'}">${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}
           </tbody></table></div>`;
@@ -5702,7 +6082,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           { name: 'Euro (EUR)', score: 38 },
           { name: 'Dow (US30)', score: 34 }
         ];
-        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Simulated relative strength score (DEMO).</p>
+        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Relative strength score snapshot.</p>
           <div class="alloc-list">${items.map(it => `
             <div class="alloc-row">
               <div class="alloc-head"><span><strong>${it.name}</strong></span><span class="mono ${it.score >= 65 ? 'bull-text' : it.score < 45 ? 'bear-text' : 'gold-text'}">${it.score}/100</span></div>
@@ -5812,7 +6192,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         const build = sym => {
           const m = engine.getMarket(sym), s = m.spec, st = engine.getStrategy(sym);
           const txt = [
-            `TRADER PRO TESTER — DEMO PLAN (${s.display})`,
+            `MUSE TRADER PRO LIVE — PLAN (${s.display})`,
             `H4 Bias: ${st.h4Bias} (${st.biasRule}) | Score: ${st.score}/100 [${st.signalState}]`,
             `Risk: ${st.riskAED} AED`,
             `PLAN A (${st.planA.side} · ${st.planA.confidence}):`,
@@ -5910,7 +6290,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             <tr><td>Gold / Silver</td><td class="${info.isPrime ? 'bull-text' : 'wait-text'}">${info.isPrime ? 'PRIME' : 'WAIT'}</td><td>Best LDN/NY overlap</td></tr>
             <tr><td>US Tech / US30</td><td class="${info.ny ? 'bull-text' : 'wait-text'}">${info.ny ? 'PRIME' : 'OFF-PEAK'}</td><td>Best NY cash open</td></tr>
             <tr><td>EURUSD</td><td class="${info.london || info.ny ? 'bull-text' : 'wait-text'}">${info.london || info.ny ? 'PRIME' : 'QUIET'}</td><td>London/NY flows</td></tr>
-            <tr><td>BTCUSD</td><td class="bull-text">24/7</td><td>Always tradeable (demo)</td></tr>
+            <tr><td>BTCUSD</td><td class="bull-text">24/7</td><td>Always active (24/7)</td></tr>
           </tbody></table></div>
         `;
         break;
@@ -6018,7 +6398,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           const v = map[k];
           cells.push(`<div class="heat-cell ${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}"><div>${d.getDate()}</div><strong>${v !== undefined ? (v >= 0 ? '+' : '') + Math.round(v) : '·'}</strong></div>`);
         }
-        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Last 21 days closed DEMO PnL (AED).</p><div class="heatmap-grid">${cells.join('')}</div>`;
+        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Last 21 days closed PnL (AED).</p><div class="heatmap-grid">${cells.join('')}</div>`;
         break;
       }
 
@@ -6032,7 +6412,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             <div class="field full"><label>Plan</label><select class="select" id="jqPlan"><option value="Plan A">Plan A</option><option value="Plan B">Plan B</option><option value="Manual">Manual</option></select></div>
             <div class="field full"><label>Notes</label><textarea class="textarea" id="jqNote" placeholder="What did you execute well?"></textarea></div>
           </div>
-          <button class="btn btn-gold btn-block" id="jqSave" style="margin-top:12px">Add Demo Trade to Journal</button>
+          <button class="btn btn-gold btn-block" id="jqSave" style="margin-top:12px">Add Trade to Journal</button>
         `;
         container.querySelector('#jqSave').onclick = () => {
           engine.addManualJournalTrade({
@@ -6043,7 +6423,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             plan: container.querySelector('#jqPlan').value,
             notes: container.querySelector('#jqNote').value.trim()
           });
-          toast('Added demo entry to Journal!', 'success');
+          toast('Added entry to Journal!', 'success');
         };
         break;
       }
@@ -6061,7 +6441,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           const r = Math.max(1, Number(container.querySelector('#tR').value) || 75);
           const pct = Math.max(0, Math.min(100, (st.totalRealizedAED / g) * 100));
           container.querySelector('#tOut').innerHTML = `<div class="tool-result-grid">
-            ${statBox('Realized Demo PnL', S.formatAED(st.totalRealizedAED, true), 'bull-text')}
+            ${statBox('Realized PnL', S.formatAED(st.totalRealizedAED, true), 'bull-text')}
             ${statBox('Progress', `${pct.toFixed(1)}%`, 'gold-text')}
             ${statBox('Net R Required', `+${(g / r).toFixed(1)}R`)}
             ${statBox('Remaining', S.formatAED(Math.max(0, g - st.totalRealizedAED)))}
@@ -6082,7 +6462,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
               <div class="field"><label>Trigger Price</label><input class="input mono" id="aP" type="number" value="${p0}" step="any" /></div>
               <div class="field"><label>Note</label><input class="input" id="aN" placeholder="Plan A zone" /></div>
             </div>
-            <button class="btn btn-gold btn-sm" id="aAdd" style="margin-top:10px">+ Add Demo Alert</button>
+            <button class="btn btn-gold btn-sm" id="aAdd" style="margin-top:10px">+ Add Price Alert</button>
             <div class="divider"></div>
             <div style="display:flex;flex-direction:column;gap:7px">
               ${engine.state.alerts.length ? engine.state.alerts.map(a => `<div class="conf-item ${a.triggered ? 'pass' : ''}" style="cursor:default">
@@ -6222,7 +6602,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
       case 'notes-tool': {
         container.innerHTML = `
-          <div class="field"><label>Personal Demo Trading Notes (saved locally)</label>
+          <div class="field"><label>Personal Trading Notes (saved locally)</label>
             <textarea class="textarea mono" id="ntArea" style="min-height:190px">${engine.state.scratchNotes || ''}</textarea>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
@@ -6239,17 +6619,17 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
       case 'settings-reset': {
         container.innerHTML = `
-          <div class="explain-box" style="margin-bottom:12px">Quick access to DEMO balance top-up, JSON backup export, or full Settings.</div>
+          <div class="explain-box" style="margin-bottom:12px">Quick access to virtual AED balance top-up, JSON backup export, or full Settings.</div>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <button class="btn btn-gold" id="srTopup">Top-Up +2,500 AED (Demo)</button>
+            <button class="btn btn-gold" id="srTopup">Top-Up +2,500 AED</button>
             <button class="btn btn-ghost" id="srSettings">Open Full Settings</button>
-            <button class="btn btn-sell" id="srReset">Reset Demo Account</button>
+            <button class="btn btn-sell" id="srReset">Reset Account</button>
           </div>
         `;
-        container.querySelector('#srTopup').onclick = () => { engine.topUpDemoBalance(2500); toast('Added +2,500 AED demo funds', 'success'); };
+        container.querySelector('#srTopup').onclick = () => { engine.topUpDemoBalance(2500); toast('Added +2,500 AED', 'success'); };
         container.querySelector('#srSettings').onclick = () => { if (hooks.openView) hooks.openView('settings'); };
         container.querySelector('#srReset').onclick = () => {
-          engine.resetDemoAccount(); toast('Demo account reset cleanly', 'success');
+          engine.resetDemoAccount(); toast('Account reset cleanly', 'success');
         };
         break;
       }
@@ -6264,7 +6644,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Free No-Key Live Price Feed Manager
+   TRADER PRO LIVE — Free No-Key Live Price Feed Manager
    7/7 Markets Mapped · Automatic Per-Market SIM Fallback · Zero Keys
    Staggered polling · Pauses when tab hidden · Rebase-safe switching
    ===================================================================== */
@@ -6572,8 +6952,8 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 </script>
   <script>
 /* =====================================================================
-   TRADER PRO TESTER — Main Application Controller
-   Complete Expanded Spec · Mobile-First · DEMO Only
+   TRADER PRO LIVE — Main Application Controller
+   Obsidian & Brushed-Gold Cockpit · Mobile-First · H4-First
    ===================================================================== */
 (function () {
   const S = window.TPTStrategy;
@@ -6759,19 +7139,23 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     ab.classList.toggle('hidden', triggeredAlerts === 0);
 
     const fs = engine.getFeedSummary();
-    const ribbonEl = $('#demoRibbonText');
-    if (ribbonEl) {
-      const parts = [];
-      if (fs.liveCount) parts.push(`${fs.liveCount} LIVE`);
-      if (fs.proxyCount) parts.push(`${fs.proxyCount} PROXY`);
-      if (fs.simCount) parts.push(`${fs.simCount} SIM`);
-      const feedStr = parts.join(' · ') || 'SIM 7/7';
-      ribbonEl.textContent = `${engine.state.settings.livePricesEnabled ? 'Free Live APIs' : 'Live Feeds OFF'} (${feedStr}) · SIM fallback · Risk rule: 70–80 AED`;
+    const feedParts = [];
+    if (fs.liveCount) feedParts.push(`${fs.liveCount} LIVE`);
+    if (fs.proxyCount) feedParts.push(`${fs.proxyCount} PROXY`);
+    if (fs.simCount) feedParts.push(`${fs.simCount} SIM`);
+    const feedSummaryEl = $('#headerFeedSummary');
+    if (feedSummaryEl) feedSummaryEl.textContent = feedParts.join(' · ') || '7 Markets';
+
+    const livePill = $('#headerLivePill');
+    if (livePill) {
+      const hasLive = fs.liveCount + fs.proxyCount > 0;
+      livePill.classList.toggle('sim-mode', !hasLive);
+      livePill.innerHTML = `<span class="live-brand-dot"></span>${hasLive ? 'LIVE' : 'SIM'}`;
     }
 
     const running = engine.state.settings.simRunning;
     $('#simStatusDot').classList.toggle('running', running);
-    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE+SIM' : (running ? 'SIM' : 'PAUSED');
+    $('#simToggleLabel').textContent = fs.liveCount + fs.proxyCount > 0 ? 'LIVE' : (running ? 'SIM' : 'PAUSED');
     $('#simSpeedSelect').value = String(engine.state.settings.simSpeed || 1);
 
     $('#tickerStrip').innerHTML = engine.getMarketList().map(m => {
@@ -6786,184 +7170,334 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         <span class="ticker-chg ${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chgPct.toFixed(2)}%</span>
       </button>`;
     }).join('');
-    $$('[data-pick-sym]').forEach(el => el.onclick = () => switchView('trade', el.dataset.pickSym));
+    $$('[data-pick-sym]').forEach(el => el.onclick = () => {
+      if (ui.view === 'home') {
+        ui.selectedSymbol = el.dataset.pickSym;
+        prefillTicketFromPlan('Plan A');
+        renderHeaderAndTicker();
+        renderHome($('#viewRoot'));
+      } else {
+        switchView('trade', el.dataset.pickSym);
+      }
+    });
   }
 
   /* =====================================================================
-     VIEW 1: HOME / DASHBOARD
+     VIEW 1: HOME — TRADER PRO LIVE COCKPIT
+     PnL Hero + Gold Bull · 7 Selectable Markets · Chart + Plan A/B
      ===================================================================== */
   function buildHomeMarketOverviewHTML(ranked) {
     return `
-      <div class="card-header"><h2 class="card-title">Market Overview (7 Markets · Live/Proxy + SIM)</h2><button class="btn btn-sm btn-ghost" id="dashSeeMarkets">View All →</button></div>
-      <div class="markets-grid" style="grid-template-columns:repeat(auto-fill,minmax(215px,1fr))">
+      <div class="markets-strip-grid">
         ${ranked.map(({ m, strat }) => {
           const chg = ((m.price - m.open24h) / m.open24h) * 100;
-          return `<div class="market-card ${m.spec.id === ui.selectedSymbol ? 'selected' : ''}" data-home-sym="${m.spec.id}" style="padding:12px">
-            <div class="mc-top"><span style="font-weight:800">${m.spec.name}</span>${feedBadge(m)}</div>
-            <div class="mc-mid">
-              <div><div class="mc-price" style="font-size:16.5px">${S.formatPrice(m.price, m.spec.decimals)}</div><div class="mc-change ${chg >= 0 ? 'bull-text' : 'bear-text'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</div></div>
-              ${C.renderSparklineSVG(m.sparkline, chg >= 0, 82, 34)}
+          const up = chg >= 0;
+          const active = m.spec.id === ui.selectedSymbol;
+          return `<button type="button" class="ms-card ${active ? 'active' : ''}" data-home-sym="${m.spec.id}">
+            <div class="ms-top">
+              <span class="ms-name">${m.spec.name}</span>
+              ${feedBadge(m)}
             </div>
-            <div class="feed-meta-line"><span>${m.feed?.source || 'Simulated'}</span><span>${feedAgo(m)}</span></div>
-            <div style="display:flex;justify-content:space-between;align-items:center">${signalBadge(strat.signalState)}<span class="mono gold-text" style="font-size:11px;font-weight:700">${strat.score}/100</span></div>
-          </div>`;
+            <div class="ms-price ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}">${S.formatPrice(m.price, m.spec.decimals)}</div>
+            <div class="ms-row">
+              <span class="${up ? 'bull-text' : 'bear-text'}">${up ? '+' : ''}${chg.toFixed(2)}%</span>
+              <span class="muted-text">${m.feed?.source ? m.feed.source.split(' ')[0] : 'SIM'}</span>
+            </div>
+            <div class="ms-spark">${C.renderSparklineSVG(m.sparkline, up, 118, 24)}</div>
+            <div class="ms-foot">
+              <span class="${strat.h4Bias === 'BULLISH' ? 'bull-text' : strat.h4Bias === 'BEARISH' ? 'bear-text' : 'wait-text'}" style="font-weight:800">${strat.h4Bias.slice(0, 4)}</span>
+              <span class="mono gold-text" style="font-weight:800">${strat.score}/100</span>
+            </div>
+          </button>`;
         }).join('')}
       </div>
     `;
   }
 
+  function drawActiveHomeChart() {
+    const canvas = $('#homeChartCanvas');
+    if (!canvas) return;
+    const m = engine.getMarket(ui.selectedSymbol);
+    const candles = engine.getCandles(ui.selectedSymbol, ui.timeframe);
+    const strat = engine.getStrategy(ui.selectedSymbol);
+    const pos = engine.state.openPositions.filter(p => p.symbol === ui.selectedSymbol);
+    C.drawCandlestickChart(canvas, {
+      candles,
+      spec: m.spec,
+      tfId: ui.timeframe,
+      strategy: strat,
+      positions: pos,
+      chartMode: ui.chartMode,
+      showEma: ui.overlays.ema,
+      showVwap: ui.overlays.vwap,
+      showLevels: ui.overlays.levels,
+      showPlans: ui.overlays.plans,
+      hoverPos: ui.hoverPos,
+      onHoverCandle: c => {
+        const bar = $('#homeChartOhlcBar');
+        if (!bar || !c) return;
+        bar.innerHTML = `O: <strong>${S.formatPrice(c.open, m.spec.decimals)}</strong> H: <strong class="bull-text">${S.formatPrice(c.high, m.spec.decimals)}</strong> L: <strong class="bear-text">${S.formatPrice(c.low, m.spec.decimals)}</strong> C: <strong class="gold-text">${S.formatPrice(c.close, m.spec.decimals)}</strong> V: <strong>${c.volume}</strong>`;
+      }
+    });
+  }
+
   function renderHome(root) {
     const st = engine.getAccountStats(ui.equityRange);
-    const activeStrat = engine.getStrategy(ui.selectedSymbol);
+    const m = engine.getMarket(ui.selectedSymbol);
+    const spec = m.spec;
+    const ba = engine.getBidAsk(spec.id);
+    const chgPct = ((m.price - m.open24h) / m.open24h) * 100;
+    const activeStrat = engine.getStrategy(spec.id);
     const biasClass = activeStrat.h4Bias === 'BEARISH' ? 'bias-bear' : activeStrat.h4Bias === 'NEUTRAL' ? 'bias-neutral' : '';
     const sess = S.getActiveSessionInfo();
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    const fs = engine.getFeedSummary();
 
-    // Find top confluence setup across all 7 markets
-    const ranked = engine.getMarketList().map(m => ({ m, strat: engine.getStrategy(m.spec.id) }))
-      .sort((a, b) => b.strat.score - a.strat.score);
-    const top = ranked[0];
+    const ranked = engine.getMarketList().map(mk => ({ m: mk, strat: engine.getStrategy(mk.spec.id) }));
+    const openPreview = engine.state.openPositions.slice(0, 6);
+    const recentTrades = engine.state.history.slice(0, 5);
 
-    const openPreview = engine.state.openPositions.slice(0, 4);
-    const recentTrades = engine.state.history.slice(0, 4);
+    const floatPos = st.floatingPnLAED >= 0;
+    const dayPos = st.dailyPnLAED >= 0;
 
     root.innerHTML = `
-      <!-- Reactive Animated Gold Bull Hero -->
-      <div class="hero-card ${biasClass}">
-        <div class="hero-copy">
-          <div class="hero-eyebrow"><span class="demo-dot"></span> ${greeting} · DEMO Account · Migration Test Copy</div>
-          <h1 class="hero-title">Trader <span class="gold-text">Pro</span> Tester</h1>
-          <p class="hero-desc">H4-first confluence engine across 7 markets (free no-key live/proxy quotes with automatic SIM fallback), strict 70–80 AED demo risk sizing, Plan A/B setups, and 46 working tools.</p>
-          <div class="hero-actions">
-            <button class="btn btn-gold" id="heroTradeBtn">Open Trade &amp; Chart</button>
-            <button class="btn btn-ghost" id="heroToolsBtn">Browse 46 Tools</button>
-            <button class="btn btn-ghost" id="heroRiskBtn">Risk Calculator</button>
+      <!-- 1. PnL HERO FRONT & CENTRE + ANIMATED GOLD BULL -->
+      <section class="pnl-hero ${biasClass}" aria-label="Account Equity and PnL Overview">
+        <div class="pnl-hero-left">
+          <div class="pnl-hero-brandline">
+            <div>
+              <p class="pnl-hero-kicker">H4-First Trading Cockpit · ${fs.liveCount} LIVE · ${fs.proxyCount} PROXY${fs.simCount ? ` · ${fs.simCount} SIM` : ''}</p>
+              <h1 class="pnl-hero-title">Trader <span class="gold-text">Pro Live</span></h1>
+            </div>
+            ${signalBadge(activeStrat.signalState)}
           </div>
-          <div class="hero-sessions">
-            <span class="session-pill open"><span class="session-dot"></span>Dubai GST <strong class="mono gold-text" id="heroDubaiClock">${sess.dubaiClock}</strong></span>
-            <span class="session-pill ${sess.tokyo ? 'open' : ''}"><span class="session-dot"></span>Asia</span>
-            <span class="session-pill ${sess.london ? 'open' : ''}"><span class="session-dot"></span>London</span>
-            <span class="session-pill ${sess.ny ? 'open' : ''}"><span class="session-dot"></span>New York</span>
+
+          <div class="pnl-primary-row">
+            <div class="pnl-equity-block">
+              <span class="pnl-equity-label">Total Equity</span>
+              <div class="pnl-equity-val">${st.equityAED.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<span class="unit">AED</span></div>
+            </div>
+            <div class="pnl-float-pill ${floatPos ? 'pos' : 'neg'}">
+              <span class="lbl">Floating PnL</span>
+              <span>${S.formatAED(st.floatingPnLAED, true)}</span>
+            </div>
+          </div>
+
+          <div class="pnl-metrics-strip">
+            <div class="pnl-stat"><span class="pnl-stat-lbl">Balance</span><span class="pnl-stat-val">${S.formatAED(st.balanceAED)}</span></div>
+            <div class="pnl-stat"><span class="pnl-stat-lbl">Daily PnL</span><span class="pnl-stat-val ${dayPos ? 'bull-text' : 'bear-text'}">${S.formatAED(st.dailyPnLAED, true)}</span></div>
+            <div class="pnl-stat"><span class="pnl-stat-lbl">Win Rate</span><span class="pnl-stat-val ${st.winRate >= 50 ? 'bull-text' : 'wait-text'}">${st.winRate.toFixed(1)}%</span></div>
+            <div class="pnl-stat"><span class="pnl-stat-lbl">Free Margin</span><span class="pnl-stat-val">${S.formatAED(st.freeMarginAED)}</span></div>
+            <div class="pnl-stat"><span class="pnl-stat-lbl">Margin Lvl</span><span class="pnl-stat-val gold-text">${Number.isFinite(st.marginLevel) ? st.marginLevel.toFixed(0) + '%' : '∞'}</span></div>
+            <div class="pnl-stat"><span class="pnl-stat-lbl">Open Trades</span><span class="pnl-stat-val">${st.openCount} / ${engine.state.settings.maxOpenTrades}</span></div>
+          </div>
+
+          <div class="pnl-hero-footer">
+            <div class="hero-sessions">
+              <span class="session-pill open"><span class="session-dot"></span>Dubai <strong class="mono gold-text" id="heroDubaiClock">${sess.dubaiClock}</strong></span>
+              <span class="session-pill ${sess.tokyo ? 'open' : ''}"><span class="session-dot"></span>Asia</span>
+              <span class="session-pill ${sess.london ? 'open' : ''}"><span class="session-dot"></span>London</span>
+              <span class="session-pill ${sess.ny ? 'open' : ''}"><span class="session-dot"></span>NY</span>
+            </div>
+            <div class="pnl-quick-btns">
+              <button class="btn btn-gold btn-sm" id="heroTradeBtn">Open Ticket</button>
+              <button class="btn btn-ghost btn-sm" id="heroToolsBtn">46 Tools</button>
+              <button class="btn btn-ghost btn-sm" id="heroRiskBtn">Risk 70–80</button>
+              <button class="btn btn-ghost btn-sm" id="heroJournalBtn">Journal</button>
+            </div>
           </div>
         </div>
-        <div class="hero-emblem-wrap">
+
+        <div class="pnl-hero-right">
           ${window.TPTBull.getHeroBullSVG(activeStrat.h4Bias)}
-          <div class="hero-emblem-caption">${ui.selectedSymbol} Bias Reactive · DEMO</div>
+          <div class="hero-emblem-caption">${spec.id} · ${activeStrat.h4Bias}</div>
         </div>
-      </div>
+      </section>
 
-      <!-- Quick Actions -->
-      <div class="quick-actions-grid">
-        <button class="qa-btn" data-qa="trade">Chart &amp; Trade</button>
-        <button class="qa-btn" data-qa="tools">46 Trading Tools</button>
-        <button class="qa-btn" data-qa="journal">Journal &amp; Stats</button>
-        <button class="qa-btn" data-qa="risk">Risk Calculator (70–80 AED)</button>
-      </div>
+      <!-- 2. SELECTABLE 7-MARKET STRIP -->
+      <section id="homeMarketOverview" aria-label="7 Live Markets Strip">
+        ${buildHomeMarketOverviewHTML(ranked)}
+      </section>
 
-      <!-- Full Account KPIs -->
-      <div class="kpi-grid">
-        <div class="kpi-card accent"><div class="kpi-label">Balance (AED) <span class="badge badge-gold">DEMO</span></div><div class="kpi-value">${S.formatAED(st.balanceAED)}</div><div class="kpi-meta">Realized: ${S.formatAED(st.totalRealizedAED, true)}</div></div>
-        <div class="kpi-card accent"><div class="kpi-label">Equity (AED)</div><div class="kpi-value gold-text">${S.formatAED(st.equityAED)}</div><div class="kpi-meta">Margin Level: ${Number.isFinite(st.marginLevel) ? st.marginLevel.toFixed(0) + '%' : '∞'}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Floating PnL</div><div class="kpi-value ${st.floatingPnLAED >= 0 ? 'bull-text' : 'bear-text'}">${S.formatAED(st.floatingPnLAED, true)}</div><div class="kpi-meta">Daily PnL: ${S.formatAED(st.dailyPnLAED, true)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Margin / Free</div><div class="kpi-value">${S.formatAED(st.marginUsedAED)}</div><div class="kpi-meta">Free: ${S.formatAED(st.freeMarginAED)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-value ${st.winRate >= 50 ? 'bull-text' : 'wait-text'}">${st.winRate.toFixed(1)}%</div><div class="kpi-meta">${st.winsCount}W / ${st.lossesCount}L · PF ${st.profitFactor.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Open Positions</div><div class="kpi-value">${st.openCount}</div><div class="kpi-meta">Pending: ${st.pendingCount} · Max ${engine.state.settings.maxOpenTrades}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Best Trade</div><div class="kpi-value bull-text">${st.bestTrade ? S.formatAED(st.bestTrade.pnlAED, true) : '—'}</div><div class="kpi-meta">${st.bestTrade ? st.bestTrade.symbol + ' · +' + st.bestTrade.rMultiple.toFixed(1) + 'R' : 'No trades'}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Worst Trade</div><div class="kpi-value bear-text">${st.worstTrade ? S.formatAED(st.worstTrade.pnlAED, true) : '—'}</div><div class="kpi-meta">${st.worstTrade ? st.worstTrade.symbol + ' · ' + st.worstTrade.rMultiple.toFixed(1) + 'R' : 'No trades'}</div></div>
-      </div>
+      <!-- 3. MAIN CHART + PLAN A / PLAN B CONFLUENCE COCKPIT -->
+      <section class="cockpit-main-grid">
+        <div class="card gold-edge" style="display:flex;flex-direction:column;gap:10px;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h2 class="card-title" style="font-size:18px">${spec.display}</h2>
+                <span id="homeFeedBadge">${feedBadge(m)}</span>
+                ${biasBadge(activeStrat.h4Bias)}
+              </div>
+              <div id="homeSourceLine" class="mono muted-text" style="font-size:11px;margin-top:3px">Source: ${m.feed?.source || 'SIM'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)} · Spread ${(ba.spread / spec.pipSize).toFixed(1)} ${spec.pipLabel}s</div>
+            </div>
+            <div style="text-align:right">
+              <div id="homeLiveSpotPrice" class="mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}" style="font-size:22px;font-weight:850;line-height:1.1">${S.formatPrice(m.price, spec.decimals)}</div>
+              <div class="mono ${chgPct >= 0 ? 'bull-text' : 'bear-text'}" style="font-size:11.5px;font-weight:700">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}% today</div>
+            </div>
+          </div>
 
-      <!-- Equity Curve (Day / Week / All) + Top Signal & Exposure -->
-      <div class="grid-dash-main">
+          <div class="chart-toolbar" style="margin-bottom:0;padding-bottom:8px">
+            <div class="tf-group">
+              ${window.TPTData.TIMEFRAMES.map(tf => `<button class="tf-btn ${tf.emphasis ? 'h4-emphasis' : ''} ${ui.timeframe === tf.id ? 'active' : ''}" data-htf="${tf.id}">${tf.label}</button>`).join('')}
+            </div>
+            <div class="overlay-toggles">
+              <button class="toggle-chip ${ui.chartMode === 'candles' ? 'active' : ''}" data-hmode="candles">Candles</button>
+              <button class="toggle-chip ${ui.chartMode === 'line' ? 'active' : ''}" data-hmode="line">Line</button>
+              <button class="toggle-chip ${ui.overlays.ema ? 'active' : ''}" data-hov="ema">EMA</button>
+              <button class="toggle-chip ${ui.overlays.levels ? 'active' : ''}" data-hov="levels">S/R</button>
+              <button class="toggle-chip ${ui.overlays.plans ? 'active' : ''}" data-hov="plans">A/B</button>
+            </div>
+          </div>
+
+          <div class="chart-ohlc-bar" id="homeChartOhlcBar">O: <strong>—</strong> H: <strong>—</strong> L: <strong>—</strong> C: <strong>—</strong> V: <strong>—</strong></div>
+          <div class="chart-stage"><canvas id="homeChartCanvas" class="chart-canvas home-chart-canvas"></canvas></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px">
+            <div class="mono sec-text" style="font-size:11.5px">Bid <strong>${S.formatPrice(ba.bid, spec.decimals)}</strong> · Ask <strong>${S.formatPrice(ba.ask, spec.decimals)}</strong> · H4 ATR <strong class="gold-text">${S.formatPrice(spec.atrH4, spec.decimals)}</strong></div>
+            <div class="home-chart-actions">
+              <button class="btn btn-buy btn-sm" id="homeQuickBuy">BUY ${spec.id}</button>
+              <button class="btn btn-sell btn-sm" id="homeQuickSell">SELL ${spec.id}</button>
+              <button class="btn btn-ghost btn-sm" id="homeOpenFullTrade">Full Chart &amp; Ticket →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cockpit-side-col">
+          <div class="card gold-edge" style="padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div>
+                <div style="font-size:10.5px;font-weight:800;letter-spacing:0.1em;color:var(--gold-200);text-transform:uppercase">H4 Confluence Engine</div>
+                <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${biasBadge(activeStrat.h4Bias)} ${signalBadge(activeStrat.signalState)}</div>
+                <div class="muted-text" style="font-size:11px;margin-top:5px">${activeStrat.passCount}/10 checks pass · Risk ${activeStrat.riskAED} AED</div>
+              </div>
+              <div class="score-ring" style="--pct:${activeStrat.score}"><span>${activeStrat.score}</span></div>
+            </div>
+          </div>
+
+          ${[activeStrat.planA, activeStrat.planB].map(p => `
+            <div class="home-plan-card ${p.name === 'Plan A' ? 'plan-a' : ''}">
+              <div class="plan-head" style="margin-bottom:0">
+                <div>
+                  <div class="plan-title" style="font-size:14px">${p.name} — <span class="${p.side === 'BUY' ? 'bull-text' : 'bear-text'}">${p.side}</span></div>
+                  <div class="muted-text" style="font-size:10.5px">${p.subtitle}</div>
+                </div>
+                <span class="badge badge-gold">${p.confidence}</span>
+              </div>
+              <div class="plan-kv" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+                <div class="plan-kv-item"><span class="plan-kv-label">Entry Zone</span><span class="plan-kv-val gold-text" style="font-size:11.5px">${S.formatPrice(p.entryLow, spec.decimals)}–${S.formatPrice(p.entryHigh, spec.decimals)}</span></div>
+                <div class="plan-kv-item"><span class="plan-kv-label">SL / Lots</span><span class="plan-kv-val bear-text" style="font-size:11.5px">${S.formatPrice(p.sl, spec.decimals)} · ${p.sizing.lots}</span></div>
+                <div class="plan-kv-item"><span class="plan-kv-label">TP1 (1:${p.rr1.toFixed(1)})</span><span class="plan-kv-val bull-text" style="font-size:11.5px">${S.formatPrice(p.tp1, spec.decimals)}</span></div>
+                <div class="plan-kv-item"><span class="plan-kv-label">TP2 (1:${p.rr2.toFixed(1)})</span><span class="plan-kv-val bull-text" style="font-size:11.5px">${S.formatPrice(p.tp2, spec.decimals)}</span></div>
+              </div>
+              <button class="btn btn-sm ${p.name === 'Plan A' ? 'btn-gold' : 'btn-ghost'} btn-block" data-home-plan="${p.name}">Apply ${p.name} to Ticket →</button>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 4. OPEN POSITIONS + EQUITY CURVE -->
+      <section class="grid-dash-main">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Open Positions (${st.openCount})</h2><button class="btn btn-sm btn-ghost" id="dashGoTrade">Manage All</button></div>
+          ${openPreview.length ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Market</th><th>Side</th><th>Lots</th><th>Entry / Now</th><th>SL / TP</th><th class="right">PnL (AED / R)</th><th class="right">Action</th></tr></thead><tbody>
+            ${openPreview.map(p => {
+              const pm = engine.getPositionMetrics(p);
+              const ps = engine.getMarket(p.symbol).spec;
+              return `<tr><td><strong>${p.symbol}</strong><div class="muted-text" style="font-size:10px">${p.plan}</div></td>
+                <td><span class="badge ${p.side === 'BUY' ? 'badge-bull' : 'badge-bear'}">${p.side}</span></td>
+                <td class="mono">${p.lots}</td>
+                <td class="mono">${S.formatPrice(p.entryPrice, ps.decimals)}<div class="muted-text">${S.formatPrice(pm.currentPrice, ps.decimals)}</div></td>
+                <td class="mono"><span class="bear-text">${p.sl ? S.formatPrice(p.sl, ps.decimals) : '—'}</span><div class="bull-text">${p.tp ? S.formatPrice(p.tp, ps.decimals) : '—'}</div></td>
+                <td class="right mono ${pm.pnlAED >= 0 ? 'bull-text' : 'bear-text'}"><strong>${S.formatAED(pm.pnlAED, true)}</strong><div style="font-size:10.5px">${pm.rMultiple >= 0 ? '+' : ''}${pm.rMultiple.toFixed(2)}R</div></td>
+                <td class="right"><button class="btn btn-sm btn-ghost" data-quick-close="${p.id}">Close</button></td></tr>`;
+            }).join('')}
+          </tbody></table></div>` : '<div class="empty-state">No open positions right now. Apply Plan A or Plan B above.</div>'}
+        </div>
+
         <div class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Equity Curve (AED)</h2><p class="card-subtitle">Simulated demo equity trajectory</p></div>
+            <div><h2 class="card-title">Equity Curve (AED)</h2><p class="card-subtitle">Best ${st.bestTrade ? S.formatAED(st.bestTrade.pnlAED, true) : '—'} · Worst ${st.worstTrade ? S.formatAED(st.worstTrade.pnlAED, true) : '—'} · PF ${st.profitFactor.toFixed(2)}</p></div>
             <div class="subtabs">
               ${['day', 'week', 'all'].map(r => `<button class="subtab ${ui.equityRange === r ? 'active' : ''}" data-eq-range="${r}">${r.toUpperCase()}</button>`).join('')}
             </div>
           </div>
           <canvas id="homeEqCanvas" class="perf-canvas"></canvas>
         </div>
+      </section>
 
-        <div style="display:flex;flex-direction:column;gap:16px">
-          <div class="card gold-edge">
-            <div class="card-header" style="margin-bottom:8px">
-              <h2 class="card-title">Top Signal Setup</h2>
-              ${signalBadge(top.strat.signalState)}
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <div><strong style="font-size:17px">${top.m.spec.name}</strong> <span class="muted-text mono">${top.m.spec.id}</span></div>
-              <div class="mono gold-text" style="font-size:19px;font-weight:800">${top.strat.score}/100</div>
-            </div>
-            <div class="sec-text" style="font-size:12px;margin-bottom:10px">${biasBadge(top.strat.h4Bias)} Plan A: <strong>${top.strat.planA.side}</strong> @ ${S.formatPrice(top.strat.planA.entryLow, top.m.spec.decimals)}–${S.formatPrice(top.strat.planA.entryHigh, top.m.spec.decimals)}</div>
-            <button class="btn btn-gold btn-sm btn-block" id="topSignalBtn">Inspect ${top.m.spec.id} on Chart</button>
-          </div>
-
-          <div class="card">
-            <div class="card-header" style="margin-bottom:10px"><h2 class="card-title">Allocation by Market</h2><span class="muted-text" style="font-size:11.5px">Open margin</span></div>
-            <div class="alloc-list">
-              ${st.allocation.length ? st.allocation.map(a => `
-                <div class="alloc-row">
-                  <div class="alloc-head"><span><strong>${a.symbol}</strong></span><span class="mono">${a.pct.toFixed(0)}% · ${S.formatAED(a.marginAED)}</span></div>
-                  <div class="alloc-track"><div class="alloc-fill" style="width:${a.pct}%"></div></div>
-                </div>
-              `).join('') : '<div class="muted-text" style="font-size:12px">No open margin exposure right now.</div>'}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Market Overview Strip (All 7) -->
-      <div class="card" id="homeMarketOverview">
-        ${buildHomeMarketOverviewHTML(ranked)}
-      </div>
-
-      <!-- Open Positions Preview + Recent Trades + Demo News -->
-      <div class="grid-2">
+      <!-- 5. EXPOSURE + RECENT TRADES & MACRO SCHEDULE -->
+      <section class="grid-2">
         <div class="card">
-          <div class="card-header"><h2 class="card-title">Open Positions (${st.openCount})</h2><button class="btn btn-sm btn-ghost" id="dashGoTrade">Manage</button></div>
-          ${openPreview.length ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Market</th><th>Side</th><th class="right">PnL</th><th class="right">Action</th></tr></thead><tbody>
-            ${openPreview.map(p => {
-              const pm = engine.getPositionMetrics(p);
-              return `<tr><td><strong>${p.symbol}</strong><div class="muted-text mono" style="font-size:10.5px">${p.lots} lots</div></td>
-                <td><span class="badge ${p.side === 'BUY' ? 'badge-bull' : 'badge-bear'}">${p.side}</span></td>
-                <td class="right mono ${pm.pnlAED >= 0 ? 'bull-text' : 'bear-text'}"><strong>${S.formatAED(pm.pnlAED, true)}</strong><div style="font-size:10.5px">${pm.rMultiple >= 0 ? '+' : ''}${pm.rMultiple.toFixed(2)}R</div></td>
-                <td class="right"><button class="btn btn-sm btn-ghost" data-quick-close="${p.id}">Close</button></td></tr>`;
-            }).join('')}
-          </tbody></table></div>` : '<div class="empty-state">No open demo positions.</div>'}
+          <div class="card-header" style="margin-bottom:10px"><h2 class="card-title">Allocation by Market</h2><button class="btn btn-sm btn-ghost" id="dashSeeMarkets">All 7 Markets →</button></div>
+          <div class="alloc-list">
+            ${st.allocation.length ? st.allocation.map(a => `
+              <div class="alloc-row">
+                <div class="alloc-head"><span><strong>${a.symbol}</strong></span><span class="mono">${a.pct.toFixed(0)}% · ${S.formatAED(a.marginAED)}</span></div>
+                <div class="alloc-track"><div class="alloc-fill" style="width:${a.pct}%"></div></div>
+              </div>
+            `).join('') : '<div class="muted-text" style="font-size:12px">No open margin exposure right now.</div>'}
+          </div>
         </div>
 
         <div class="card">
-          <div class="card-header"><h2 class="card-title">Recent Trades &amp; Demo News</h2><span class="badge badge-gold">DEMO</span></div>
-          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+          <div class="card-header"><h2 class="card-title">Recent Closed Trades &amp; Calendar</h2><span class="badge badge-gold">H4</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
             ${recentTrades.length ? recentTrades.map(t => `<div class="feed-item" style="justify-content:space-between;align-items:center">
               <div><strong>${t.symbol}</strong> <span class="badge ${t.side === 'BUY' ? 'badge-bull' : 'badge-bear'}" style="font-size:9.5px">${t.side}</span> <span class="muted-text">${t.plan}</span></div>
               <div class="mono ${t.pnlAED >= 0 ? 'bull-text' : 'bear-text'}"><strong>${S.formatAED(t.pnlAED, true)}</strong></div>
             </div>`).join('') : '<div class="muted-text">No closed trades yet.</div>'}
           </div>
           <div class="divider"></div>
-          <div style="font-size:11.5px;font-weight:700;color:var(--gold-200);margin-bottom:6px">Economic News Placeholder (Simulated Demo)</div>
+          <div style="font-size:11px;font-weight:700;color:var(--gold-200);margin-bottom:5px;letter-spacing:0.05em;text-transform:uppercase">Upcoming Macro Events (Schedule Placeholder)</div>
           ${window.TPTData.SIMULATED_NEWS.slice(0, 3).map(n => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-bottom:1px solid var(--border-subtle)">
             <span class="sec-text"><span class="mono muted-text">${n.time}</span> · ${n.event}</span>
             <span class="badge ${n.impact === 'High' ? 'badge-notrade' : 'badge-wait'}" style="font-size:9.5px">${n.impact}</span>
           </div>`).join('')}
         </div>
-      </div>
+      </section>
     `;
 
-    requestAnimationFrame(() => C.drawEquityChart($('#homeEqCanvas'), st.equityCurve));
+    requestAnimationFrame(() => {
+      drawActiveHomeChart();
+      C.drawEquityChart($('#homeEqCanvas'), st.equityCurve);
+    });
+
+    const hc = $('#homeChartCanvas');
+    if (hc) {
+      hc.onmousemove = e => {
+        const rect = hc.getBoundingClientRect();
+        ui.hoverPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        drawActiveHomeChart();
+      };
+      hc.onmouseleave = () => { ui.hoverPos = null; drawActiveHomeChart(); };
+    }
+
     $('#heroTradeBtn').onclick = () => switchView('trade');
     $('#heroToolsBtn').onclick = () => switchView('tools');
     $('#heroRiskBtn').onclick = () => openToolById('pos-size');
-    $('#topSignalBtn').onclick = () => switchView('trade', top.m.spec.id);
+    $('#heroJournalBtn').onclick = () => switchView('journal');
     $('#dashSeeMarkets').onclick = () => switchView('markets');
     $('#dashGoTrade').onclick = () => switchView('trade');
-    $$('[data-qa]').forEach(b => b.onclick = () => {
-      if (b.dataset.qa === 'risk') openToolById('pos-size');
-      else switchView(b.dataset.qa);
+    $('#homeOpenFullTrade').onclick = () => switchView('trade');
+
+    $('#homeQuickBuy').onclick = () => { prefillTicketFromPlan('Plan A'); ui.ticket.side = 'BUY'; switchView('trade'); };
+    $('#homeQuickSell').onclick = () => { prefillTicketFromPlan('Plan A'); ui.ticket.side = 'SELL'; switchView('trade'); };
+
+    $$('[data-htf]').forEach(b => b.onclick = () => { ui.timeframe = b.dataset.htf; renderHome(root); });
+    $$('[data-hmode]').forEach(b => b.onclick = () => { ui.chartMode = b.dataset.hmode; renderHome(root); });
+    $$('[data-hov]').forEach(b => b.onclick = () => { ui.overlays[b.dataset.hov] = !ui.overlays[b.dataset.hov]; renderHome(root); });
+    $$('[data-home-plan]').forEach(b => b.onclick = () => {
+      prefillTicketFromPlan(b.dataset.homePlan);
+      toast(`${b.dataset.homePlan} loaded into ticket`, 'success');
+      switchView('trade');
     });
     $$('[data-eq-range]').forEach(b => b.onclick = () => { ui.equityRange = b.dataset.eqRange; renderHome(root); });
-    $$('[data-home-sym]').forEach(el => el.onclick = () => switchView('trade', el.dataset.homeSym));
+    $$('[data-home-sym]').forEach(el => el.onclick = () => {
+      ui.selectedSymbol = el.dataset.homeSym;
+      prefillTicketFromPlan('Plan A');
+      renderHeaderAndTicker();
+      renderHome(root);
+    });
     $$('[data-quick-close]').forEach(b => b.onclick = () => {
       const closed = engine.closePosition(b.dataset.quickClose, 'Manual Close');
       if (closed) toast(`Closed ${closed.symbol} ${S.formatAED(closed.pnlAED, true)}`, closed.pnlAED >= 0 ? 'success' : 'error');
@@ -7000,7 +7534,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     const fs = engine.getFeedSummary();
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Markets <span class="gold-text">(7 Markets)</span></h1><p class="section-desc">Free no-key live/proxy quotes with automatic per-market SIM fallback. Tap any market to open H4 chart &amp; demo ticket.</p></div>
+        <div><h1 class="section-title">Markets <span class="gold-text">(7 Markets)</span></h1><p class="section-desc">Free no-key live/proxy quotes with automatic per-market SIM fallback. Tap any market to open H4 chart &amp; order ticket.</p></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <span class="badge badge-live">${fs.liveCount} LIVE</span>
           <span class="badge badge-proxy">${fs.proxyCount} PROXY</span>
@@ -7240,13 +7774,13 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         <div class="trade-right-col">
           <div class="card gold-edge">
             <div class="card-header" style="margin-bottom:10px">
-              <div><h2 class="card-title">Manual Demo Ticket</h2><p class="card-subtitle">${spec.id} · Manual confirm required</p></div>
-              <span class="badge badge-gold">DEMO</span>
+              <div><h2 class="card-title">Manual Order Ticket</h2><p class="card-subtitle">${spec.id} · Manual confirm required</p></div>
+              <span class="badge badge-gold">LIVE</span>
             </div>
 
             <div class="subtabs" style="width:100%;margin-bottom:10px">
               <button class="subtab ${ui.ticket.orderType === 'MARKET' ? 'active' : ''}" style="flex:1" data-otype="MARKET">Market</button>
-              <button class="subtab ${ui.ticket.orderType === 'LIMIT' ? 'active' : ''}" style="flex:1" data-otype="LIMIT">Demo Limit</button>
+              <button class="subtab ${ui.ticket.orderType === 'LIMIT' ? 'active' : ''}" style="flex:1" data-otype="LIMIT">Limit Order</button>
             </div>
 
             <div class="side-switch">
@@ -7297,8 +7831,8 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             ${warnings.map(w => `<div class="warn-box">▲ ${w}</div>`).join('')}
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <button class="btn btn-buy btn-lg" id="execBuyBtn">BUY DEMO</button>
-              <button class="btn btn-sell btn-lg" id="execSellBtn">SELL DEMO</button>
+              <button class="btn btn-buy btn-lg" id="execBuyBtn">BUY</button>
+              <button class="btn btn-sell btn-lg" id="execSellBtn">SELL</button>
             </div>
           </div>
         </div>
@@ -7307,7 +7841,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       <!-- Open Positions & Pending Orders Manager -->
       <div class="card">
         <div class="card-header">
-          <div><h2 class="card-title">Open Demo Positions (${openForAll.length})</h2><p class="card-subtitle">Live floating PnL · Auto SL/TP triggers enabled</p></div>
+          <div><h2 class="card-title">Open Positions (${openForAll.length})</h2><p class="card-subtitle">Live floating PnL · Auto SL/TP triggers enabled</p></div>
           ${openForAll.length ? `<button class="btn btn-sm btn-sell" id="closeAllBtn">Close All (${openForAll.length})</button>` : ''}
         </div>
         ${openForAll.length ? `<div class="table-wrap"><table class="data-table">
@@ -7334,11 +7868,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
               </td>
             </tr>`;
           }).join('')}</tbody>
-        </table></div>` : '<div class="empty-state">No open demo positions. Apply Plan A or Plan B and confirm BUY/SELL.</div>'}
+        </table></div>` : '<div class="empty-state">No open positions. Apply Plan A or Plan B and confirm BUY/SELL.</div>'}
 
         ${engine.state.pendingOrders.length ? `
           <div class="divider"></div>
-          <h3 style="margin:0 0 8px;font-size:13.5px">Pending Demo Limit Orders (${engine.state.pendingOrders.length})</h3>
+          <h3 style="margin:0 0 8px;font-size:13.5px">Pending Limit Orders (${engine.state.pendingOrders.length})</h3>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Market</th><th>Side</th><th>Limit</th><th>Lots</th><th>SL / TP</th><th class="right">Action</th></tr></thead><tbody>
             ${engine.state.pendingOrders.map(o => `<tr>
               <td><strong>${o.symbol}</strong></td>
@@ -7396,7 +7930,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
     if ($('#closeAllBtn')) $('#closeAllBtn').onclick = () => {
       const list = engine.closeAllPositions();
-      toast(`Closed ${list.length} demo positions`, 'warn');
+      toast(`Closed ${list.length} positions`, 'warn');
       renderTrade(root);
     };
     $$('[data-close-pos]').forEach(b => b.onclick = () => {
@@ -7458,8 +7992,8 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     const needExtraConfirm = riskAED > 80 || rr < 1.5;
 
     openModal({
-      title: `Confirm DEMO ${side} ${isLimit ? 'LIMIT' : 'MARKET'}`,
-      subtitle: `${m.spec.display} · Simulated order only — no real money`,
+      title: `Confirm ${side} ${isLimit ? 'LIMIT' : 'MARKET'} Order`,
+      subtitle: `${m.spec.display} · Local virtual-AED paper execution (no brokerage API)`,
       bodyHTML: `
         <div class="tool-result-grid" style="margin-bottom:12px">
           <div class="tool-stat"><div class="tool-stat-label">Direction</div><div class="tool-stat-val ${side === 'BUY' ? 'bull-text' : 'bear-text'}">${side}</div></div>
@@ -7472,30 +8006,30 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         ${warnings.map(w => `<div class="${riskAED > 80 ? 'danger-box' : 'warn-box'}">▲ ${w}</div>`).join('')}
         <label class="check-row checked" style="margin-top:8px">
           <input type="checkbox" id="demoConfirmCheck" ${needExtraConfirm ? '' : 'checked'} />
-          <span style="font-size:12px">I understand this is a <strong>DEMO simulated trade</strong>${needExtraConfirm ? ' and confirm overriding standard risk/R:R guard' : ''}.</span>
+          <span style="font-size:12px">I confirm this <strong>local paper order</strong>${needExtraConfirm ? ' and confirm overriding standard risk/R:R guard' : ''}.</span>
         </label>
       `,
       footerHTML: `
         <button class="btn btn-ghost" id="mCancelBtn">Cancel</button>
-        <button class="btn ${side === 'BUY' ? 'btn-buy' : 'btn-sell'}" id="mConfirmBtn">Confirm ${side} DEMO</button>
+        <button class="btn ${side === 'BUY' ? 'btn-buy' : 'btn-sell'}" id="mConfirmBtn">Confirm ${side}</button>
       `,
       onMount: (body, footer) => {
         footer.querySelector('#mCancelBtn').onclick = closeModal;
         footer.querySelector('#mConfirmBtn').onclick = () => {
           if (!body.querySelector('#demoConfirmCheck').checked) {
-            toast('Please tick the DEMO confirmation box first.', 'warn');
+            toast('Please tick the confirmation box first.', 'warn');
             return;
           }
           if (isLimit) {
             engine.placePendingOrder({ symbol: m.spec.id, side, lots, limitPrice: entry, sl: ui.ticket.sl, tp: ui.ticket.tp, plan: ui.ticket.plan });
-            toast(`DEMO ${side} limit placed @ ${S.formatPrice(entry, m.spec.decimals)}`, 'success');
+            toast(`${side} limit placed @ ${S.formatPrice(entry, m.spec.decimals)}`, 'success');
           } else {
             engine.openPosition({
               symbol: m.spec.id, side, lots, sl: ui.ticket.sl, tp: ui.ticket.tp,
               plan: ui.ticket.plan, timeframe: ui.timeframe, notes: ui.ticket.notes,
               confluenceScore: strat.score, h4Bias: strat.h4Bias
             });
-            toast(`DEMO ${side} opened: ${lots} ${m.spec.id}`, 'success');
+            toast(`${side} opened: ${lots} ${m.spec.id}`, 'success');
           }
           closeModal();
           renderCurrentView();
@@ -7537,7 +8071,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     engine.recordRecentTool(tool.id);
     openModal({
       title: `#${tool.num} · ${tool.name}`,
-      subtitle: `${tool.category.toUpperCase()} · Interactive Demo Tool`,
+      subtitle: `${tool.category.toUpperCase()} · Interactive Tool`,
       bodyHTML: `<div id="toolHost"></div>`,
       onMount: body => {
         window.TPTToolsRender.renderTool(body.querySelector('#toolHost'), tool, engine, ui.selectedSymbol, toast, {
@@ -7637,11 +8171,11 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Journal &amp; <span class="gold-text">Performance Stats</span></h1><p class="section-desc">All times in Dubai GST · Seeded with clearly-labelled DEMO sample trades.</p></div>
+        <div><h1 class="section-title">Journal &amp; <span class="gold-text">Performance Stats</span></h1><p class="section-desc">All times in Dubai GST · Seeded sample history · All timestamps in Dubai GST.</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-sm btn-gold" id="jQuickAdd">+ Quick-Add</button>
           <button class="btn btn-sm btn-ghost" id="jExportCsv">Export CSV</button>
-          <button class="btn btn-sm btn-sell" id="jResetDemo">Reset Demo</button>
+          <button class="btn btn-sm btn-sell" id="jResetDemo">Reset Account</button>
         </div>
       </div>
 
@@ -7678,7 +8212,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
               <td class="mono">${S.formatPrice(t.entryPrice, ps.decimals)} → ${S.formatPrice(t.exitPrice, ps.decimals)}</td>
               <td><span class="mono gold-text">${t.confluenceScore || '—'}/100</span><div class="muted-text" style="font-size:10.5px">${t.h4Bias || ''}</div></td>
               <td class="right mono ${t.pnlAED >= 0 ? 'bull-text' : 'bear-text'}"><strong>${S.formatAED(t.pnlAED, true)}</strong><div>${t.rMultiple >= 0 ? '+' : ''}${Number(t.rMultiple || 0).toFixed(2)}R</div></td>
-              <td style="white-space:normal;min-width:190px"><span class="snapshot-pill">${t.snapshotLabel || 'H4 Demo'}</span><div class="sec-text" style="font-size:11.5px;margin-top:3px">${t.notes || '—'}</div></td>
+              <td style="white-space:normal;min-width:190px"><span class="snapshot-pill">${t.snapshotLabel || 'H4 Setup'}</span><div class="sec-text" style="font-size:11.5px;margin-top:3px">${t.notes || '—'}</div></td>
               <td class="right"><button class="btn btn-sm btn-ghost" data-j-edit="${t.id}">Note</button></td>
             </tr>`;
           }).join('') : '<tr><td colspan="8" class="empty-state">No journal trades match filters.</td></tr>'}</tbody>
@@ -7696,17 +8230,17 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
       const csv = engine.exportHistoryCSV();
       const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'trader-pro-tester-journal.csv'; a.click();
+      a.href = URL.createObjectURL(blob); a.download = 'trader-pro-live-journal.csv'; a.click();
       toast('CSV journal downloaded', 'success');
     };
     $('#jResetDemo').onclick = () => openModal({
-      title: 'Confirm Demo Reset',
-      subtitle: 'Restore Trader Pro Tester to clean sample DEMO state?',
-      bodyHTML: `<div class="warn-box">This resets simulated balance, open positions, and demo journal back to seed values.</div>`,
+      title: 'Confirm Account Reset',
+      subtitle: 'Restore Trader Pro Live back to clean starting balance and journal?',
+      bodyHTML: `<div class="warn-box">This resets local virtual balance, open positions, and journal back to seed values.</div>`,
       footerHTML: `<button class="btn btn-ghost" id="rCancel">Cancel</button><button class="btn btn-sell" id="rConfirm">Confirm Reset</button>`,
       onMount: (_, f) => {
         f.querySelector('#rCancel').onclick = closeModal;
-        f.querySelector('#rConfirm').onclick = () => { engine.resetDemoAccount(); closeModal(); toast('Demo account reset', 'success'); renderCurrentView(); };
+        f.querySelector('#rConfirm').onclick = () => { engine.resetDemoAccount(); closeModal(); toast('Account reset cleanly', 'success'); renderCurrentView(); };
       }
     });
     $$('[data-j-edit]').forEach(b => b.onclick = () => {
@@ -7740,8 +8274,8 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     const forceFallback = Boolean(feedManager && feedManager.forceBlocked);
     root.innerHTML = `
       <div class="section-header">
-        <div><h1 class="section-title">Settings &amp; <span class="gold-text">Demo Simulator</span></h1><p class="section-desc">Dark gold theme locked · Zero secrets, zero API keys, 100% local DEMO state.</p></div>
-        <span class="badge badge-gold">DEMO ONLY</span>
+        <div><h1 class="section-title">Settings &amp; <span class="gold-text">Live Feeds</span></h1><p class="section-desc">Dark obsidian &amp; gold theme · Zero API keys · Local browser state.</p></div>
+        <span class="badge badge-live">LIVE</span>
       </div>
 
       <div class="card gold-edge">
@@ -7801,7 +8335,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         </div>
 
         <div class="card">
-          <h2 class="card-title" style="margin-bottom:12px">Demo Balance &amp; Price Shock Tester</h2>
+          <h2 class="card-title" style="margin-bottom:12px">Account Balance &amp; Stress Checks</h2>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
             <button class="btn btn-sm btn-gold" data-topup="1000">+1,000 AED</button>
             <button class="btn btn-sm btn-gold" data-topup="2500">+2,500 AED</button>
@@ -7818,7 +8352,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
           <div class="divider"></div>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button class="btn btn-sm btn-ghost" id="sExportJson">Export JSON Backup</button>
-            <button class="btn btn-sm btn-sell" id="sResetAll">Reset Entire Demo</button>
+            <button class="btn btn-sm btn-sell" id="sResetAll">Reset Account</button>
           </div>
         </div>
       </div>
@@ -7875,7 +8409,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     };
     $$('[data-topup]').forEach(b => b.onclick = () => {
       engine.topUpDemoBalance(Number(b.dataset.topup));
-      toast(`Added +${b.dataset.topup} AED (DEMO)`, 'success');
+      toast(`Added +${b.dataset.topup} AED`, 'success');
       renderHeaderAndTicker();
     });
     $$('[data-shock]').forEach(b => b.onclick = () => {
@@ -7886,14 +8420,14 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     $('#sExportJson').onclick = () => {
       const blob = new Blob([engine.exportJSON()], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'trader-pro-tester-backup.json'; a.click();
+      a.href = URL.createObjectURL(blob); a.download = 'trader-pro-live-backup.json'; a.click();
       toast('JSON backup exported', 'success');
     };
     $('#sResetAll').onclick = () => {
       engine.resetDemoAccount();
       prefillTicketFromPlan('Plan A');
       if (feedManager) feedManager.refreshNow();
-      toast('Demo app reset cleanly', 'success');
+      toast('Account reset cleanly', 'success');
       renderCurrentView();
     };
   }
@@ -7940,7 +8474,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
     window.addEventListener('resize', () => {
       if (ui.view === 'trade') drawActiveTradeChart();
-      else if (ui.view === 'home') C.drawEquityChart($('#homeEqCanvas'), engine.getAccountStats(ui.equityRange).equityCurve);
+      else if (ui.view === 'home') { drawActiveHomeChart(); C.drawEquityChart($('#homeEqCanvas'), engine.getAccountStats(ui.equityRange).equityCurve); }
       else if (ui.view === 'journal') C.drawEquityChart($('#jrnEqCanvas'), engine.getAccountStats('all').equityCurve);
     });
 
@@ -7972,13 +8506,22 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
         } else if (ui.view === 'home') {
           const ov = $('#homeMarketOverview');
           if (ov) {
-            const ranked = engine.getMarketList().map(m => ({ m, strat: engine.getStrategy(m.spec.id) }))
-              .sort((a, b) => b.strat.score - a.strat.score);
+            const ranked = engine.getMarketList().map(mk => ({ m: mk, strat: engine.getStrategy(mk.spec.id) }));
             ov.innerHTML = buildHomeMarketOverviewHTML(ranked);
-            const btn = $('#dashSeeMarkets');
-            if (btn) btn.onclick = () => switchView('markets');
-            ov.querySelectorAll('[data-home-sym]').forEach(el => el.onclick = () => switchView('trade', el.dataset.homeSym));
+            ov.querySelectorAll('[data-home-sym]').forEach(el => el.onclick = () => { ui.selectedSymbol = el.dataset.homeSym; prefillTicketFromPlan('Plan A'); renderHeaderAndTicker(); renderHome($('#viewRoot')); });
           }
+          const m = engine.getMarket(ui.selectedSymbol);
+          const ba = engine.getBidAsk(m.spec.id);
+          const spotEl = $('#homeLiveSpotPrice');
+          if (spotEl) {
+            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
+          }
+          const badgeEl = $('#homeFeedBadge');
+          if (badgeEl) badgeEl.innerHTML = feedBadge(m);
+          const srcEl = $('#homeSourceLine');
+          if (srcEl) srcEl.textContent = `Source: ${m.feed?.source || 'SIM'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)} · Spread ${(ba.spread / m.spec.pipSize).toFixed(1)} ${m.spec.pipLabel}s`;
+          drawActiveHomeChart();
         }
       }, 450);
     };
@@ -7998,12 +8541,23 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
             } else if (item.kind === 'alert') {
               toast(`Alert hit: ${item.alert.symbol} ${item.alert.condition} ${item.alert.price}`, 'warn');
             } else if (item.kind === 'limit_filled') {
-              toast(`Demo Limit Filled: ${item.pos.side} ${item.pos.symbol}`, 'success');
+              toast(`Limit Filled: ${item.pos.side} ${item.pos.symbol}`, 'success');
             }
           });
         }
         renderHeaderAndTicker();
-        if (ui.view === 'trade') {
+        if (ui.view === 'home') {
+          const m = engine.getMarket(ui.selectedSymbol);
+          const ba = engine.getBidAsk(m.spec.id);
+          const spotEl = $('#homeLiveSpotPrice');
+          if (spotEl) {
+            spotEl.textContent = S.formatPrice(m.price, m.spec.decimals);
+            spotEl.className = `mono ${m.lastTickDir > 0 ? 'tick-up' : m.lastTickDir < 0 ? 'tick-down' : ''}`;
+          }
+          const srcEl = $('#homeSourceLine');
+          if (srcEl) srcEl.textContent = `Source: ${m.feed?.source || 'SIM'}${m.feed?.apiTime ? ` (${m.feed.apiTime.slice(0, 10)})` : ''} · Updated ${feedAgo(m)} · Spread ${(ba.spread / m.spec.pipSize).toFixed(1)} ${m.spec.pipLabel}s`;
+          drawActiveHomeChart();
+        } else if (ui.view === 'trade') {
           const spotEl = $('#liveSpotPrice');
           const m = engine.getMarket(ui.selectedSymbol);
           if (spotEl) {
@@ -8034,9 +8588,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
     startSimTimer();
     if (feedManager) feedManager.start();
   } catch (err) {
-    console.error('Trader Pro Tester boot error:', err);
+    console.error('Trader Pro Live boot error:', err);
     const root = document.getElementById('viewRoot') || document.body;
-    root.innerHTML = `<div style="padding:24px;margin:24px auto;max-width:560px;background:#1a1010;border:1px solid #ef4444;border-radius:12px;color:#fecaca;font-family:sans-serif"><h2 style="margin:0 0 8px">Trader Pro Tester — Startup Error</h2><pre style="white-space:pre-wrap;font-size:12px">${String(err && err.stack || err)}</pre></div>`;
+    root.innerHTML = `<div style="padding:24px;margin:24px auto;max-width:560px;background:#1a1010;border:1px solid #ef4444;border-radius:12px;color:#fecaca;font-family:sans-serif"><h2 style="margin:0 0 8px">Trader Pro Live — Startup Error</h2><pre style="white-space:pre-wrap;font-size:12px">${String(err && err.stack || err)}</pre></div>`;
   }
 })();
 

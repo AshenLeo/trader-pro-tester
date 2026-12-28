@@ -1,5 +1,5 @@
 /* =====================================================================
-   TRADER PRO TESTER — Interactive Engines for Exact 46 Working Tools
+   MUSE TRADER PRO LIVE — Interactive Engines for Exact 46 Working Tools
    Every single tool (1–46) computes or interacts live. Zero placeholders.
    ===================================================================== */
 (function (global) {
@@ -474,7 +474,7 @@
       case 'market-hours': {
         const rows = [
           { name: 'Gold (XAUUSD)', hours: 'Mon–Fri · 23h/day', prime: '16:00–22:00 GST' },
-          { name: 'BTC (BTCUSD)', hours: '24/7 Demo Market', prime: 'NY & Weekend vol' },
+          { name: 'BTC (BTCUSD)', hours: '24/7 Live Crypto', prime: 'NY & Weekend vol' },
           { name: 'US Tech (NAS100)', hours: 'Mon–Fri · US Open 17:30 GST', prime: '17:30–22:00 GST' },
           { name: 'US30 (Dow)', hours: 'Mon–Fri · US Open 17:30 GST', prime: '17:30–21:30 GST' },
           { name: 'Oil (WTI)', hours: 'Mon–Fri · 23h/day', prime: '17:00–21:00 GST' },
@@ -483,7 +483,7 @@
         ];
         container.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Market</th><th>Schedule</th><th>Prime Liquidity</th></tr></thead><tbody>
           ${rows.map(r => `<tr><td><strong>${r.name}</strong></td><td>${r.hours}</td><td class="gold-text mono">${r.prime}</td></tr>`).join('')}
-        </tbody></table></div><p class="muted-text" style="font-size:11.5px;margin-top:8px">All 7 markets run 24/7 inside Trader Pro Tester DEMO simulator.</p>`;
+        </tbody></table></div><p class="muted-text" style="font-size:11.5px;margin-top:8px">All 7 markets tracked continuously inside Muse Trader Pro Live.</p>`;
         break;
       }
 
@@ -493,7 +493,7 @@
           const list = global.TPTData.SIMULATED_NEWS.filter(n => f === 'ALL' || n.impact === f);
           container.innerHTML = `
             <div class="chip-bar" style="margin-bottom:10px">${['ALL', 'High', 'Medium', 'Low'].map(x => `<button class="filter-chip ${f === x ? 'active' : ''}" data-i="${x}">${x}</button>`).join('')}</div>
-            <div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>CCY</th><th>Impact</th><th>Event (Demo)</th></tr></thead><tbody>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>CCY</th><th>Impact</th><th>Event (Schedule)</th></tr></thead><tbody>
               ${list.map(n => `<tr><td class="mono">${n.time}</td><td><span class="badge badge-gold">${n.currency}</span></td><td><span class="badge ${n.impact === 'High' ? 'badge-notrade' : n.impact === 'Medium' ? 'badge-wait' : 'badge-neutral'}">${n.impact}</span></td><td>${n.event}</td></tr>`).join('')}
             </tbody></table></div>
           `;
@@ -514,7 +514,7 @@
           [0.08, 0.12, 0.24, 0.39, 0.78, 1.00, 0.14],
           [0.22, 0.26, 0.19, 0.09, -0.05, 0.14, 1.00]
         ];
-        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Demo static correlation matrix — avoid stacking correlated trades at full risk.</p>
+        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Cross-asset correlation matrix — avoid stacking correlated trades at full risk.</p>
           <div class="table-wrap"><table class="data-table"><thead><tr><th></th>${syms.map(s => `<th class="center">${s.slice(0, 3)}</th>`).join('')}</tr></thead><tbody>
           ${syms.map((r, i) => `<tr><td><strong>${r}</strong></td>${m[i].map(v => `<td class="matrix-cell ${v >= 0.5 ? 'matrix-pos' : v <= -0.3 ? 'matrix-neg' : 'matrix-neu'}">${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}
           </tbody></table></div>`;
@@ -532,7 +532,7 @@
           { name: 'Euro (EUR)', score: 38 },
           { name: 'Dow (US30)', score: 34 }
         ];
-        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Simulated relative strength score (DEMO).</p>
+        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Relative strength score snapshot.</p>
           <div class="alloc-list">${items.map(it => `
             <div class="alloc-row">
               <div class="alloc-head"><span><strong>${it.name}</strong></span><span class="mono ${it.score >= 65 ? 'bull-text' : it.score < 45 ? 'bear-text' : 'gold-text'}">${it.score}/100</span></div>
@@ -642,7 +642,7 @@
         const build = sym => {
           const m = engine.getMarket(sym), s = m.spec, st = engine.getStrategy(sym);
           const txt = [
-            `TRADER PRO TESTER — DEMO PLAN (${s.display})`,
+            `MUSE TRADER PRO LIVE — PLAN (${s.display})`,
             `H4 Bias: ${st.h4Bias} (${st.biasRule}) | Score: ${st.score}/100 [${st.signalState}]`,
             `Risk: ${st.riskAED} AED`,
             `PLAN A (${st.planA.side} · ${st.planA.confidence}):`,
@@ -740,7 +740,7 @@
             <tr><td>Gold / Silver</td><td class="${info.isPrime ? 'bull-text' : 'wait-text'}">${info.isPrime ? 'PRIME' : 'WAIT'}</td><td>Best LDN/NY overlap</td></tr>
             <tr><td>US Tech / US30</td><td class="${info.ny ? 'bull-text' : 'wait-text'}">${info.ny ? 'PRIME' : 'OFF-PEAK'}</td><td>Best NY cash open</td></tr>
             <tr><td>EURUSD</td><td class="${info.london || info.ny ? 'bull-text' : 'wait-text'}">${info.london || info.ny ? 'PRIME' : 'QUIET'}</td><td>London/NY flows</td></tr>
-            <tr><td>BTCUSD</td><td class="bull-text">24/7</td><td>Always tradeable (demo)</td></tr>
+            <tr><td>BTCUSD</td><td class="bull-text">24/7</td><td>Always active (24/7)</td></tr>
           </tbody></table></div>
         `;
         break;
@@ -848,7 +848,7 @@
           const v = map[k];
           cells.push(`<div class="heat-cell ${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}"><div>${d.getDate()}</div><strong>${v !== undefined ? (v >= 0 ? '+' : '') + Math.round(v) : '·'}</strong></div>`);
         }
-        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Last 21 days closed DEMO PnL (AED).</p><div class="heatmap-grid">${cells.join('')}</div>`;
+        container.innerHTML = `<p class="muted-text" style="font-size:12px;margin-top:0">Last 21 days closed PnL (AED).</p><div class="heatmap-grid">${cells.join('')}</div>`;
         break;
       }
 
@@ -862,7 +862,7 @@
             <div class="field full"><label>Plan</label><select class="select" id="jqPlan"><option value="Plan A">Plan A</option><option value="Plan B">Plan B</option><option value="Manual">Manual</option></select></div>
             <div class="field full"><label>Notes</label><textarea class="textarea" id="jqNote" placeholder="What did you execute well?"></textarea></div>
           </div>
-          <button class="btn btn-gold btn-block" id="jqSave" style="margin-top:12px">Add Demo Trade to Journal</button>
+          <button class="btn btn-gold btn-block" id="jqSave" style="margin-top:12px">Add Trade to Journal</button>
         `;
         container.querySelector('#jqSave').onclick = () => {
           engine.addManualJournalTrade({
@@ -873,7 +873,7 @@
             plan: container.querySelector('#jqPlan').value,
             notes: container.querySelector('#jqNote').value.trim()
           });
-          toast('Added demo entry to Journal!', 'success');
+          toast('Added entry to Journal!', 'success');
         };
         break;
       }
@@ -891,7 +891,7 @@
           const r = Math.max(1, Number(container.querySelector('#tR').value) || 75);
           const pct = Math.max(0, Math.min(100, (st.totalRealizedAED / g) * 100));
           container.querySelector('#tOut').innerHTML = `<div class="tool-result-grid">
-            ${statBox('Realized Demo PnL', S.formatAED(st.totalRealizedAED, true), 'bull-text')}
+            ${statBox('Realized PnL', S.formatAED(st.totalRealizedAED, true), 'bull-text')}
             ${statBox('Progress', `${pct.toFixed(1)}%`, 'gold-text')}
             ${statBox('Net R Required', `+${(g / r).toFixed(1)}R`)}
             ${statBox('Remaining', S.formatAED(Math.max(0, g - st.totalRealizedAED)))}
@@ -912,7 +912,7 @@
               <div class="field"><label>Trigger Price</label><input class="input mono" id="aP" type="number" value="${p0}" step="any" /></div>
               <div class="field"><label>Note</label><input class="input" id="aN" placeholder="Plan A zone" /></div>
             </div>
-            <button class="btn btn-gold btn-sm" id="aAdd" style="margin-top:10px">+ Add Demo Alert</button>
+            <button class="btn btn-gold btn-sm" id="aAdd" style="margin-top:10px">+ Add Price Alert</button>
             <div class="divider"></div>
             <div style="display:flex;flex-direction:column;gap:7px">
               ${engine.state.alerts.length ? engine.state.alerts.map(a => `<div class="conf-item ${a.triggered ? 'pass' : ''}" style="cursor:default">
@@ -1052,7 +1052,7 @@
 
       case 'notes-tool': {
         container.innerHTML = `
-          <div class="field"><label>Personal Demo Trading Notes (saved locally)</label>
+          <div class="field"><label>Personal Trading Notes (saved locally)</label>
             <textarea class="textarea mono" id="ntArea" style="min-height:190px">${engine.state.scratchNotes || ''}</textarea>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
@@ -1069,17 +1069,17 @@
 
       case 'settings-reset': {
         container.innerHTML = `
-          <div class="explain-box" style="margin-bottom:12px">Quick access to DEMO balance top-up, JSON backup export, or full Settings.</div>
+          <div class="explain-box" style="margin-bottom:12px">Quick access to virtual AED balance top-up, JSON backup export, or full Settings.</div>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <button class="btn btn-gold" id="srTopup">Top-Up +2,500 AED (Demo)</button>
+            <button class="btn btn-gold" id="srTopup">Top-Up +2,500 AED</button>
             <button class="btn btn-ghost" id="srSettings">Open Full Settings</button>
-            <button class="btn btn-sell" id="srReset">Reset Demo Account</button>
+            <button class="btn btn-sell" id="srReset">Reset Account</button>
           </div>
         `;
-        container.querySelector('#srTopup').onclick = () => { engine.topUpDemoBalance(2500); toast('Added +2,500 AED demo funds', 'success'); };
+        container.querySelector('#srTopup').onclick = () => { engine.topUpDemoBalance(2500); toast('Added +2,500 AED', 'success'); };
         container.querySelector('#srSettings').onclick = () => { if (hooks.openView) hooks.openView('settings'); };
         container.querySelector('#srReset').onclick = () => {
-          engine.resetDemoAccount(); toast('Demo account reset cleanly', 'success');
+          engine.resetDemoAccount(); toast('Account reset cleanly', 'success');
         };
         break;
       }
